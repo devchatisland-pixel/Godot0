@@ -649,6 +649,9 @@ textures/     signs.png, fog_noise.png, fog_puffs.png, season2.png
 
 ## Tests and tools
 
+**Picture for the web app:** `tools/render_tiles.ps1 -Out <folder>` renders the whole city, day and night, as large
+PNG blocks (needs a screen). `scripts/build-city-tiles.mjs` of `chat-city-app` cuts them into the tiles of its main page.
+
 **Polygon heatmap:** `godot --path . --rendering-driver opengl3 --script res://tools/poly_heatmap.gd`
 (not `--headless`: MultiMesh transforms need a renderer) then `python3 tools/poly_heatmap.py`
 writes `poly_heatmap.png`: every parcel coloured by its triangles, chunk totals, heaviest
