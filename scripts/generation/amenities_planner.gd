@@ -20,9 +20,9 @@ const LAWN := 13        # rough grass of the prison and antenna islands (MapPlac
 const LANDSCAPE := 14   # the central park: all of it is the model of CentralPark
 const TRAIL := 12       # the footpath from the concert camp to the nearest street
 
-## Cells of the park (from its north-west corner) left free for the billboard of ScenicProps, beside
-## the hill and next to the downtown tower.
-const BILLBOARD_SPOT := Rect2i(6, 0, 5, 1)
+## Cells of the park (from its north-west corner) left free for the billboard of ScenicProps, next
+## to the downtown tower.
+const BILLBOARD_SPOT := Rect2i(4, 0, 5, 1)
 ## Boardwalk: width in cells inland of the sand, how far from the red district it goes,
 ## and a lamp every this many cells (a hash picks them).
 const BOARD_WIDTH := 2
