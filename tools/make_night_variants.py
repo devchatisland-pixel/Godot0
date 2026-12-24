@@ -24,6 +24,7 @@ as it is (a backup); only the lists the game reads (.models.json) point to the d
                                              copy in front of its original (python tools/make_night_variants.py shops)
   vehicles/.../police_us_cruiser_night.glb   the red and the blue lens of the light bar glow
   FREEMODELS/curated/hotel_orange_night.glb  hotel_orange of hotel_low.glb; the word HOTEL glows red
+  FREEMODELS/curated/truck_ccf_night.glb     the two blue beacons on the cab glow, nothing else
   vehicles/.../police_jp_black_night.glb     the red lens of the roof beacon and the headlights glow; no
                                              light on the rest of the car (flat_night_map)
 
@@ -53,6 +54,7 @@ Usage:  python tools/make_night_variants.py          (everything)
         python tools/make_night_variants.py shops    (the night copies of the shops only)
         python tools/make_night_variants.py stadium  (the stadium only)
         python tools/make_night_variants.py police_jp  (the black Japanese police car only)
+        python tools/make_night_variants.py truck_ccf  (the forest fire truck only)
 Needs:  numpy, Pillow.
 """
 import io, json, os, struct
@@ -1155,15 +1157,16 @@ def left_right(tri, unit):
     return unit & (x < mid), unit & (x >= mid)
 
 
-def vehicle(folder, name, pick, reach=0.55, strength=0.8, manifest=None):
-    """`pick(tri)` -> (red faces, blue faces) of the lamps (bool per triangle)."""
+def vehicle(folder, name, pick, reach=0.55, strength=0.8, manifest=None, flat=False):
+    """`pick(tri)` -> (red faces, blue faces) of the lamps (bool per triangle).
+    `flat`: the lamps alone shine, they throw no light on the vehicle (flat_night_map)."""
     g = GLB(os.path.join(folder, name + '.glb'))
     tri = Triangles(g)
     red, blue = pick(tri)
     print('  %s: %d red and %d blue lamp triangles' % (name, red.sum(), blue.sum()))
     assert red.any() or blue.any()
     lamps = [(m, c) for m, c in ((red, LAMP_RED), (blue, LAMP_BLUE)) if m.any()]
-    uv2, img = night_map(tri, lamps, reach=reach, strength=strength)
+    uv2, img = flat_night_map(tri, lamps) if flat else night_map(tri, lamps, reach=reach, strength=strength)
     write_night(g, tri, uv2, img, name + '_lamps')
     if manifest is None:
         g.j['nodes'][g.root()]['name'] = name + '_night'
@@ -1221,16 +1224,25 @@ def ambulance_bar(tri):
 
 
 def ccf_beacons(tri):
-    # The two blue beacons on the roof of the cab: the blue faces of the top fifth.
+    # The two blue beacons on the roof of the cab: the pure blue faces of the top fifth. The roof
+    # hatch and the windows of the cab are blue too, but greyish (blue 1.4 times the red).
     col = to_srgb(tri.colours())
     top = tri.pos[..., 1].max()
     high = tri.pos.mean(1)[:, 1] > top * 0.8
-    blue = high & (col[:, 2] > 0.25) & (col[:, 2] > col[:, 0] * 1.4) & (col[:, 2] > col[:, 1] * 1.2)
+    blue = high & (col[:, 2] > 0.5) & (col[:, 2] > col[:, 0] * 1.9) & (col[:, 2] > col[:, 1] * 1.9)
     return np.zeros(len(col), bool), blue
+
+
+def truck_ccf():
+    # The forest fire truck is a curated model, two cells long. Only its two beacons shine.
+    vehicle(CUR, 'truck_ccf', ccf_beacons, manifest=('truck_ccf', 'TRUCK_CCF'), flat=True)
 
 
 if __name__ == '__main__':
     import sys
+    if sys.argv[1:] == ['truck_ccf']:
+        truck_ccf()
+        sys.exit()
     if sys.argv[1:] == ['signs']:
         signs()
         sys.exit()
@@ -1265,5 +1277,4 @@ if __name__ == '__main__':
     vehicle(VEH, 'police_us_cruiser', cruiser_bar)
     police_jp()
     vehicle(VEH, 'p54_11_ambulance', ambulance_bar, reach=0.7)
-    # The forest fire truck is a curated model, two cells long.
-    vehicle(CUR, 'truck_ccf', ccf_beacons, reach=0.16, manifest=('truck_ccf', 'TRUCK_CCF'))
+    truck_ccf()
