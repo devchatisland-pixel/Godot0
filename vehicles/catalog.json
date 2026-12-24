@@ -55,6 +55,12 @@
    "author": "Kapi777",
    "url": "https://sketchfab.com/Kapi777",
    "license": "CC-BY-NC-4.0"
+  },
+  "ghost_ambulance": {
+   "title": "Gh0sthunter.Ambulance",
+   "author": "-X-ScornGames",
+   "url": "https://sketchfab.com/3d-models/gh0sthunterambulance-2cdd0999e31c4d32be747b9fa733f90d",
+   "license": "CC-BY-4.0"
   }
  },
  "vehicles": [
@@ -950,6 +956,26 @@
     "width": 2.77,
     "height": 2.62,
     "length": 6.6
+   }
+  },
+  {
+   "id": "ghost_ambulance",
+   "name": "Ambulance (Ghost hunters)",
+   "category": "Municipal & Emergency",
+   "model": "Ambulance",
+   "sub_model": "Ghost hunters",
+   "pack": "ghost_ambulance",
+   "source": "single mesh",
+   "file": "res://vehicles/models/municipal_emergency/ghost_ambulance.glb",
+   "thumbnail": "res://vehicles/thumbs/ghost_ambulance.png",
+   "parts": [
+    "Body"
+   ],
+   "triangles": 8998,
+   "size_m": {
+    "width": 2.91,
+    "height": 3.51,
+    "length": 6.4
    }
   },
   {

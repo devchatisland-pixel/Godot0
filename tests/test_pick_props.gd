@@ -32,7 +32,7 @@ func _init() -> void:
 	picker.setup(cam, data, lib)
 	var nv := picker.add_props(vehicles)
 	var nr := picker.add_props(roadblocks)
-	# The blockade of the Golden Gate: every vehicle and tent (its glows and crews are not pieces).
+	# The blockade of the Golden Gate: every vehicle and tent (its glows are not pieces).
 	var blockade := BridgeBlockade.new()
 	holder.add_child(blockade)
 	blockade.build(lib, data)
