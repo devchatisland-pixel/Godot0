@@ -447,7 +447,7 @@ At night:
 * Kenney windows glow. An emission mask is built from their colour palette, so only the glass lights up.
 * The windows of the procedural buildings glow too.
 * The buildings of the curated packs (New York, photo towers, stadium, coliseum, main public buildings...) are softly lit, like floodlit facades.
-* The stadium has four floodlights at its corners and only its pitch and stands are lit (its outer walls stay dark); boats carry a red (port) and a green (starboard) navigation light; the drive-in shows its film and lights its lot, the airbase lights its runway.
+* The stadium has four floodlights at its corners and only its pitch and stands are lit (its outer walls stay dark); boats carry a red (port) and a green (starboard) navigation light; the drive-in shows its film and lights its lot; the secret base stays dark.
 * The new packs (bank, hotels, houses, factories, prison blocks...) are softly lit too.
 * The red H and cross of the hospitals are neon, so they stay bright red.
 * Street lamps get bulbs.
@@ -634,7 +634,7 @@ scripts/
   procedural/ mesh_kit.gd (low-poly builder), sign_atlas.gd (signs + night materials),
               service_meshes.gd, civic_meshes.gd (bank, U.N., prison), landmark_meshes.gd,
               entertainment_meshes.gd (Las Vegas), nature_meshes.gd (desert, coast),
-              public_meshes.gd (post office; museums and hotels as fallbacks), cemetery_meshes.gd (walled cemetery with its chapel), military_meshes.gd (bunker, airbase),
+              public_meshes.gd (post office; museums and hotels as fallbacks), cemetery_meshes.gd (walled cemetery with its chapel), military_meshes.gd (bunker), secret_base_meshes.gd (the secret base: runway, hangar 51, shelters, tower, radar dome),
               farm_meshes.gd (crop fields)
   world/      chunk_streamer.gd (LOD + streaming), building_placer.gd, model_pools.gd, day_night.gd,
               ground_placer.gd, instance_batch.gd, ground_layer.gd, fog_island.gd

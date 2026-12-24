@@ -1,23 +1,19 @@
 class_name MilitaryMeshes
 extends RefCounted
-## The military corner of the desert: a half-buried bunker and a landing
-## strip with its hangar, control tower and jets. Centred on their lot, base
-## at y = 0, front towards +Z; the airbase is modelled along X (16x5 cells).
-## Runway edge lights and the tower cab glow at night.
+## The military corner of the desert: a half-buried bunker (the secret base itself is in
+## SecretBaseMeshes) and the extra runway of the airport. Centred on their lot, base
+## at y = 0, front towards +Z.
 
 const SAND := Color("d9b06a")
 const CONCRETE := Color("b9b4aa")
 const DARK := Color("4a4d55")
-const ASPHALT := Color("3f424c")
 const LINE := Color("f4f4f4")
 const KHAKI := Color("7d7a4f")
-const JET := Color("8f97a3")
-const GLASS := Color("6fa8dc")
 
 
 static func build_all(lib: ModelLibrary) -> void:
 	lib.add_named("bunker", bunker())
-	lib.add_named("airbase", airbase())
+	lib.add_named("airbase", SecretBaseMeshes.secret_base())
 	lib.add_named("runway_ext", runway_extension())
 
 
@@ -48,59 +44,11 @@ static func bunker() -> ArrayMesh:
 	return k.commit()
 
 
-# --- Airbase (16x5): runway, taxiway, apron, hangar, control tower, jets ----------------------
-static func airbase() -> ArrayMesh:
-	var k := MeshKit.new()
-	var half := 7.8
-	# Runway with threshold stripes, numbers block and a dashed centre line.
-	k.box(Vector3(-half, 0, -2.3), Vector3(half * 2, 0.025, 1.5), ASPHALT)
-	var x := -half + 1.2
-	while x < half - 1.2:
-		k.box(Vector3(x, 0.026, -1.57), Vector3(0.45, 0.003, 0.05), LINE)
-		x += 0.8
-	for end in [-1.0, 1.0]:
-		for i in 6:
-			k.box(Vector3(end * (half - 0.55) - 0.2, 0.026, -2.15 + i * 0.22), Vector3(0.4, 0.003, 0.1), LINE)
-	# Taxiway and apron.
-	k.box(Vector3(-0.3, 0, -0.8), Vector3(0.6, 0.02, 1.2), ASPHALT.lightened(0.08))
-	k.box(Vector3(-4.5, 0, 0.4), Vector3(9.0, 0.02, 1.95), CONCRETE)
-	# Hangar: rounded roof made of a few slanted panels.
-	var hangar := Vector3(-4.2, 0.02, 0.5)
-	k.box(hangar, Vector3(2.4, 0.5, 1.6), Color("9aa0a8"))
-	k.xform = Transform3D(Basis(Vector3.UP, PI * 0.5), hangar + Vector3(1.2, 0.5, 0.8))
-	k.gable(Vector3(-0.8, 0, -1.2), Vector3(1.6, 0.45, 2.4), Color("7f868f"), Color("9aa0a8"))
-	k.xform = Transform3D.IDENTITY
-	k.box(Vector3(-3.7, 0.02, 2.11), Vector3(1.4, 0.42, 0.01), DARK)
-	# Control tower with a glass cab.
-	var tower := Vector3(3.6, 0.02, 0.9)
-	k.box(tower, Vector3(0.45, 1.3, 0.45), CONCRETE)
-	k.box(tower + Vector3(-0.1, 1.3, -0.1), Vector3(0.65, 0.05, 0.65), DARK)
-	k.glow(true)
-	k.box(tower + Vector3(-0.07, 1.35, -0.07), Vector3(0.59, 0.28, 0.59), GLASS)
-	k.glow(false)
-	k.box(tower + Vector3(-0.1, 1.63, -0.1), Vector3(0.65, 0.05, 0.65), DARK)
-	k.block(tower + Vector3(0.22, 1.68, 0.22), Vector3(0.02, 0.4, 0.02), DARK)
-	# The jets (F-111 models) are added by BuildingExtras at JET_SPOTS.
-	# Fuel trucks and a wind sock.
-	k.block(Vector3(2.5, 0.02, 1.9), Vector3(0.45, 0.2, 0.2), KHAKI)
-	k.block(Vector3(5.5, 0.02, -0.4), Vector3(0.03, 0.5, 0.03), LINE)
-	k.box(Vector3(5.5, 0.42, -0.42), Vector3(0.25, 0.07, 0.07), Color("ff7a2a"))
-	# Edge lights along the runway.
-	k.glow(true)
-	x = -half + 0.3
-	while x < half:
-		for z in [-2.28, -0.84]:
-			k.block(Vector3(x, 0.025, z), Vector3(0.06, 0.04, 0.06), Color.WHITE)
-		x += 0.6
-	k.glow(false)
-	return k.commit()
-
-
 ## Where the jets of the airbase stand in its own space: position and yaw (the F-111 model
-## has its nose towards -Z): one only, on the apron beside the hangar (the others were taken away to
+## has its nose towards -Z): one only, on the apron before the shelters (the others were taken away to
 ## make the airbase lighter).
 const JET_SPOTS := [
-	[Vector3(-1.2, 0.02, 1.3), 0.0],
+	[Vector3(0.45, 0.02, 2.1), 0.0],
 ]
 
 

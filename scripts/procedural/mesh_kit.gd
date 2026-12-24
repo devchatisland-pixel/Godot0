@@ -251,6 +251,18 @@ func windows(min_c: Vector3, size: Vector3, floors: int, per_side: int, color: C
 	_st = previous
 
 
+## One four-sided face looking along `n`.
+func quad(a: Vector3, b: Vector3, c: Vector3, d: Vector3, n: Vector3, color: Color) -> void:
+	_quad(a, b, c, d, n, color)
+
+
+## Convex outline (x, z) painted flat on the ground at height y.
+func flat_shape(outline: PackedVector2Array, y: float, color: Color) -> void:
+	for i in range(1, outline.size() - 1):
+		_tri(Vector3(outline[0].x, y, outline[0].y), Vector3(outline[i].x, y, outline[i].y),
+				Vector3(outline[i + 1].x, y, outline[i + 1].y), Vector3.UP, color)
+
+
 # --- Low level -------------------------------------------------------------------------
 ## Face centred at `c` spanning +-u and +-v, facing `n`.
 func _face(c: Vector3, n: Vector3, u: Vector3, v: Vector3, color: Color) -> void:
