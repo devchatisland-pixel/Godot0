@@ -9,7 +9,7 @@ extends Node3D
 const Cat := ModelCatalog.Cat
 ## Distance from the bridge head, in cells.
 const EAST_BACK := 13
-const WEST_BACK := 11
+const WEST_BACK := 3
 ## Longest side of each model once placed, in cells.
 const BARRIER_LEN := 1.05
 const CAR_LEN := 0.98

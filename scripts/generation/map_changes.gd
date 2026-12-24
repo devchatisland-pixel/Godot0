@@ -373,8 +373,9 @@ const LOGO_TOWER := Vector2i(58, 137)
 ## roof sign CLUB (bold).
 const ROOF_NEON_FROM := Vector2i(67, 170)
 const ROOF_NEON_TO := Vector2i(67, 207)
-## The roof of the tower B-01686 is round and would swallow the pacman: it hangs on the east wall.
-const PACMAN_TOWER := Vector2i(67, 144)
+## The pacman neon of the tower B-01686 moves to the east wall of the tower B-01684.
+const PACMAN_FROM := Vector2i(67, 144)
+const PACMAN_TOWER := Vector2i(67, 136)
 const CLUB_TOWER := Vector2i(67, 195)
 
 ## The Eiffel tower stands on the office B-00015 (the model of the old map, drawn at an absolute
@@ -439,10 +440,13 @@ static func _second_wave(data: CityData) -> Dictionary:
 	var club := _find(data, "SKYLINE_BLDG", CLUB_TOWER)
 	if club >= 0:
 		data.b_sign[club] = ModelCatalog.Cat.NEON_CLUB_BOLD
+	var pac_from := _find(data, "SKYLINE_BLDG", PACMAN_FROM)
+	if pac_from >= 0:
+		data.b_sign[pac_from] = 0
 	var pac := _find(data, "SKYLINE_BLDG", PACMAN_TOWER)
 	if pac >= 0:
-		data.b_sign[pac] = 0
-		data.b_more_signs[pac] = [[ModelCatalog.Cat.NEON_PACMAN, "face"]]
+		data.b_more_signs[pac] = data.b_more_signs.get(pac, []) + [[ModelCatalog.Cat.NEON_PACMAN, "face"]]
+		data.b_sign_facing[pac] = 1
 	n["eiffel"] = _eiffel(data)
 	n["port"] = _port(data)
 	n["red_district"] = _red_district(data)

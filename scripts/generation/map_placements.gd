@@ -81,8 +81,8 @@ const PRISON_BILLBOARD := Rect2i(33, 43, 3, 2)
 ## The emblem of the U.N. leaves its tower B-00786 for the east wall of the tower B-00821.
 const UN_EMBLEM_ON := Vector2i(167, 160)
 ## Ground cleared of trees for the cars parked outside (MapExtras): east of the cinema, the
-## bunker front, the two T-55 south of the base, the chassis wreck of the desert.
-const CLEARED := [Rect2i(204, 206, 4, 5), Rect2i(119, 141, 2, 3), Rect2i(104, 147, 5, 3), Rect2i(104, 199, 3, 3)]
+## bunker front, the chassis wreck of the desert.
+const CLEARED := [Rect2i(204, 206, 4, 5), Rect2i(119, 141, 2, 3), Rect2i(104, 199, 3, 3)]
 
 ## Added buildings taken away again: their number stays, as a cleared lot (B-02589, the burger).
 const ADDED_DELETED := [Vector2i(196, 306)]

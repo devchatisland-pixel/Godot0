@@ -17,8 +17,7 @@ const HOSPITAL_ROOF := 0.8688
 const JET_SCALE := 0.85
 ## The emblem of the U.N. tower is a bit smaller than the tower is wide.
 const UN_EMBLEM := 0.38
-## The same emblem moved to another tower: its share of the wall and how high it hangs.
-const UN_EMBLEM_MOVED := 0.8
+## The same emblem moved to another tower, as wide as the wall: how high its bottom hangs.
 const UN_EMBLEM_HEIGHT := 0.66
 ## The cellhouse of the prison (the school building model): its width inside the walls of the
 ## "prison" mesh (3.9 wide), and how far behind the middle it stands.
@@ -129,27 +128,36 @@ static func place_extras(data: CityData, lib: ModelLibrary, i: int, kind: int,
 					batch.add(prop, Transform3D(Basis(Vector3.UP, (seed & 3) * PI * 0.5), p))
 
 
-## The emblem of the U.N. on the east wall of another tower. The wall is found on the triangles
-## of the model at that height (a stepped tower is narrower there than its box).
+## The emblem of the U.N. on the east wall of another tower, as wide as that wall. The wall is found
+## on the triangles of the model at that height (a stepped tower is narrower there than its box).
 static func _place_un_emblem(lib: ModelLibrary, pid: int, xform: Transform3D, batch: InstanceBatch) -> void:
 	var body: AABB = xform * lib.bounds[pid]
-	var w := minf(body.size.z, body.size.x) * UN_EMBLEM_MOVED
 	var y := body.position.y + body.size.y * UN_EMBLEM_HEIGHT
-	var z := body.get_center().z
+	var faces := xform * lib.meshes[pid].get_faces()
 	var wall := -INF
-	var faces := lib.meshes[pid].get_faces()
+	var z0 := INF
+	var z1 := -INF
 	for f in range(0, faces.size() - 2, 3):
-		var a := xform * faces[f]
-		var b := xform * faces[f + 1]
-		var c := xform * faces[f + 2]
-		if minf(a.y, minf(b.y, c.y)) > y + w * 0.5 or maxf(a.y, maxf(b.y, c.y)) < y - w * 0.5 \
-				or minf(a.z, minf(b.z, c.z)) > z + w * 0.5 or maxf(a.z, maxf(b.z, c.z)) < z - w * 0.5:
+		var a := faces[f]
+		var b := faces[f + 1]
+		var c := faces[f + 2]
+		# Only the flat faces looking east that reach the height of the emblem.
+		if minf(a.y, minf(b.y, c.y)) > y or maxf(a.y, maxf(b.y, c.y)) < y or absf((b - a).cross(c - a).normalized().x) < 0.95:
 			continue
-		wall = maxf(wall, maxf(a.x, maxf(b.x, c.x)))
+		var x := maxf(a.x, maxf(b.x, c.x))
+		if x > wall + 0.02:
+			wall = x
+			z0 = INF
+			z1 = -INF
+		if x > wall - 0.02:
+			z0 = minf(z0, minf(a.z, minf(b.z, c.z)))
+			z1 = maxf(z1, maxf(a.z, maxf(b.z, c.z)))
 	if wall == -INF:
 		wall = body.end.x
-	var basis := Basis(Vector3.UP, PI * 0.5) * Basis.from_scale(Vector3.ONE * w)
-	batch.add(lib.named_id("un_signs"), Transform3D(basis, Vector3(wall + 0.01, y, z)))
+		z0 = body.position.z
+		z1 = body.end.z
+	var basis := Basis(Vector3.UP, PI * 0.5) * Basis.from_scale(Vector3.ONE * (z1 - z0))
+	batch.add(lib.named_id("un_signs"), Transform3D(basis, Vector3(wall + 0.01, y, (z0 + z1) * 0.5)))
 
 
 ## Props on industrial yards (gardens and plazas stay bare: there are no trees).

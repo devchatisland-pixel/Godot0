@@ -6,6 +6,8 @@ extends Node3D
 ## Police cars are drawn 15 % bigger than the other vehicles.
 const POLICE_SCALE := {"police_jp_black": 1.15, "police_jp_patrol": 1.15, "police_us_cruiser": 1.15}
 const CATALOG_PATH := "res://vehicles/catalog.json"
+## Vehicles whose lights are off at night, everywhere.
+const UNLIT := ["p54_33_fire_truck", "p54_11_ambulance"]
 ## Height of a ground helipad above the ground (and of the helicopter standing on it).
 const HELIPAD_LIFT := 0.03
 
@@ -35,7 +37,8 @@ static func entry(id: String) -> Dictionary:
 
 ## Library id of the mesh of catalog vehicle `id` (loaded on first use), or -1.
 ## A "<file>_night.glb" next to the model is its night duplicate (same look by day, its
-## lights glow at night: tools/make_night_variants.py); it is drawn in place of the model.
+## lights glow at night: tools/make_night_variants.py); it is drawn in place of the model, except
+## for the vehicles of UNLIT.
 static func mesh_id(lib: ModelLibrary, id: String) -> int:
 	_ensure_catalog()
 	if not _entries.has(id):
@@ -43,7 +46,7 @@ static func mesh_id(lib: ModelLibrary, id: String) -> int:
 		return -1
 	var file: String = _entries[id]["file"]
 	var night := file.get_basename() + "_night.glb"
-	if ResourceLoader.exists(night) or FileAccess.file_exists(night):
+	if not UNLIT.has(id) and (ResourceLoader.exists(night) or FileAccess.file_exists(night)):
 		var nid := lib.load_named("veh:" + id, night)
 		if nid >= 0:
 			NightWindows.light_own(lib.meshes[nid])

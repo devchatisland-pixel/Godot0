@@ -13,8 +13,8 @@ const CARRIER_DRAUGHT := 0.4
 ## the catalog vehicles are drawn at (1 when left out)].
 const VEHICLES := [
 	# Two cruisers across the west highway, beside its barriers.
-	["police_us_cruiser", Vector2(102.6, 164.9), Vector2(0, 1), "Police car (roadblock)"],
-	["police_us_cruiser", Vector2(102.6, 166.2), Vector2(0, -1), "Police car (roadblock)"],
+	["police_us_cruiser", Vector2(94.6, 164.9), Vector2(0, 1), "Police car (roadblock)"],
+	["police_us_cruiser", Vector2(94.6, 166.2), Vector2(0, -1), "Police car (roadblock)"],
 	["police_jp_black", Vector2(119.8, 142.5), Vector2(1, 0), ""],          # in front of the bunker
 	["p54_43_tractor_vintage_trailer", Vector2(276.5, 233.0), Vector2(0, 1), ""],
 	["p54_21_harvester_olive", Vector2(272.5, 268.0), Vector2(0, 1), ""],
@@ -50,8 +50,7 @@ const MODELS := [
 	["jet_f111", "jet_f111", Vector2(108.0, 141.2), Vector2(0, 1), 0.02, 0.8, "F-111 Aardvark"],
 	["jet_f111", "jet_f111", Vector2(108.0, 143.4), Vector2(0, 1), 0.02, 0.8, "F-111 Aardvark"],
 	["army_apc", "apc_ee11_aa", Vector2(202.5, 322.5), Vector2(1, 0), 0.0, 1.0, "Armoured car"],
-	["army_tanks", "tank_t55", Vector2(105.5, 148.6), Vector2(0, -1), 0.0, 1.0, "T-55 tank"],
-	["army_tanks", "tank_t55", Vector2(107.0, 148.6), Vector2(0, -1), 0.0, 1.0, "T-55 tank"],
+	[], [],   # two T-55 south of the base, taken away (X-039, X-040): their numbers stay free
 	["balloon", "balloon", Vector2(285.0, 115.0), Vector2(0, 1), 7.0, 1.0, "Hot air balloon"],
 ]
 
@@ -80,6 +79,9 @@ func build(lib: ModelLibrary, data: CityData) -> void:
 		if data.b_kind[b] == CityTypes.Kind.DRIVE_IN:
 			n += _drive_in(lib, data.building_rect(b), n)
 	for m in MODELS:
+		if m.is_empty():
+			n += 1
+			continue
 		var mesh_name := "extra:%s" % m[1]
 		var id := lib.named_id(mesh_name)
 		if id < 0:

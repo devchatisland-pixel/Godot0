@@ -4,7 +4,7 @@ extends MapExtras
 ## bridge head, its guns towards the fog; behind the barriers of Roadblocks come the fire trucks,
 ## the ambulances, the car of the ghost hunters and the medical tents. Only the models asked for, each
 ## clickable; what stands between them is one procedural mesh (BlockadeMeshes). Drawn although every other
-## vehicle is off the map. At night the beacons of the rescue vehicles are lit, without blinking.
+## vehicle is off the map. At night only the ghost hunters' car, the flares and the light towers are lit.
 
 const JUNGLE_TENT := ["camp_tent_jungle", "camp_tent_jungle", "Army tent"]
 const MEDICAL_TENT := ["camp_tent_medical", "camp_tent_medical", "Medical tent"]
@@ -36,23 +36,17 @@ const ARMY := [
 ## Catalog vehicles: [number, id, place, the way the nose looks].
 const RESCUE := [
 	[24, FIRE_TRUCK, Vector2(-16.7, -0.55), Vector2(1, 0.32)], [25, FIRE_TRUCK, Vector2(-19.3, 1.0), Vector2(1, 0)],
-	[26, FIRE_TRUCK, Vector2(-22.9, -1.0), Vector2(1, 0)], [27, FIRE_TRUCK, Vector2(-25.4, 0.9), Vector2(1, 0)],
 	[29, AMBULANCE, Vector2(-18.4, 2.6), Vector2(0, -1)], [30, AMBULANCE, Vector2(-17.5, 2.6), Vector2(0, -1)],
-	[31, AMBULANCE, Vector2(-15.7, 1.05), Vector2(-1, -0.12)], [33, AMBULANCE, Vector2(-23.2, 0.95), Vector2(1, 0)],
+	[31, AMBULANCE, Vector2(-15.7, 1.05), Vector2(-1, -0.12)],
 	# In the middle of the road, its nose to the barriers.
 	[34, GHOST_CAR, Vector2(-13.9, 0.0), Vector2(1, 0)],
 ]
 const RED := "lamp_glow_red"
 const BLUE := "lamp_glow_blue"
-## Beacons of the vehicles, lit without blinking: [lamp, its place in the metres of the model,
-## size of its glow when it is not BEACON_SIZE].
-const BEACONS := {
-	FIRE_TRUCK: [[RED, Vector3(-0.8, 3.1, -4.1)], [RED, Vector3(0.8, 3.1, -4.1)]],
-	AMBULANCE: [[RED, Vector3(-0.9, 2.65, -1.0)], [BLUE, Vector3(0.9, 2.65, 2.9)]],
-	GHOST_CAR: [[BLUE, Vector3(-0.55, 2.35, -0.55), 0.36], [BLUE, Vector3(0.55, 2.35, -0.55), 0.36],
-			[BLUE, Vector3(-0.55, 2.35, 1.6), 0.36], [BLUE, Vector3(0.55, 2.35, 1.6), 0.36]],
-}
-const BEACON_SIZE := 0.75
+## The lamps on the roof of the ghost hunters' car, in the metres of its model: the only vehicle with its
+## lights on, without blinking (see MapVehicles.UNLIT for the others).
+const GHOST_LAMPS := [Vector3(-0.55, 2.35, -0.55), Vector3(0.55, 2.35, -0.55), Vector3(-0.55, 2.35, 1.6), Vector3(0.55, 2.35, 1.6)]
+const LAMP_SIZE := 0.36
 const FLARE_SIZE := 0.5
 const GLOW_RED := Color(1.0, 0.07, 0.03)
 
@@ -79,9 +73,10 @@ func build(lib: ModelLibrary, data: CityData) -> void:
 		if _vehicle(lib, v[1], head + v[2], (v[3] as Vector2).normalized(), "", BlockadeMeshes.road_lift(v[2].y), v[0]) == 0:
 			continue
 		n += 1
-		var at := (get_child(get_child_count() - 1) as MeshInstance3D).transform
-		for lamp in BEACONS[v[1]]:
-			_lamp(glows[lamp[0]], at * (lamp[1] as Vector3), lamp[2] if lamp.size() > 2 else BEACON_SIZE)
+		if v[1] == GHOST_CAR:
+			var at := (get_child(get_child_count() - 1) as MeshInstance3D).transform
+			for lamp: Vector3 in GHOST_LAMPS:
+				_lamp(glows[BLUE], at * lamp, LAMP_SIZE)
 	for c in get_children():
 		if not c.has_meta("pick"):
 			continue
