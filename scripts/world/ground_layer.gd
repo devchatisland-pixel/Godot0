@@ -115,6 +115,8 @@ func _zone_texture(data: CityData) -> ImageTexture:
 			var deco: int = data.deco[i]
 			if deco == AmenitiesPlanner.PATH:
 				c = PATH
+			elif deco == AmenitiesPlanner.LANDSCAPE:
+				c = lut[CityTypes.Zone.PARK]
 			elif deco == AmenitiesPlanner.MUD:
 				c = MUD
 			elif deco == AmenitiesPlanner.TRAIL:

@@ -155,6 +155,10 @@ func _start_city() -> void:
 	jail.name = "Jail"
 	add_child(jail)
 	jail.build(data, library)
+	var park := CentralPark.new()
+	park.name = "CentralPark"
+	add_child(park)
+	park.build(data, library)
 
 	# Every building can be clicked: glow and information bubble.
 	picker = BuildingPicker.new()
@@ -162,7 +166,7 @@ func _start_city() -> void:
 	add_child(picker)
 	picker.setup(camera, data, library)
 	# Vehicles, shops and roadblock pieces are not numbered buildings: clickable all the same.
-	var props := picker.add_props(vehicles) + picker.add_props(roadblocks) + picker.add_props(fences) + picker.add_props(jail) + picker.add_props(extras) + picker.add_props(blockade)
+	var props := picker.add_props(vehicles) + picker.add_props(roadblocks) + picker.add_props(fences) + picker.add_props(jail) + picker.add_props(extras) + picker.add_props(blockade) + picker.add_props(park)
 	# The military base, the carriers, the F-111 and the Golden Gate as well.
 	props += picker.add_props(fog_island) + fog_base.picks.size()
 	for e in fog_base.picks:

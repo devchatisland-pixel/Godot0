@@ -72,14 +72,6 @@ static func _place_deco(data: CityData, lib: ModelLibrary, x: int, y: int, deco:
 			var h := CityTypes.hash2(x, y, 911)
 			if h & 1023 < 36:
 				batch.add(lib.named_id("rock"), Transform3D(Basis(Vector3.UP, float(h >> 10 & 63) * 0.1), at))
-		AmenitiesPlanner.BENCH_X:
-			batch.add(lib.named_id("bench"), Transform3D(Basis(), at))
-		AmenitiesPlanner.BENCH_Z:
-			batch.add(lib.named_id("bench"), Transform3D(Basis(Vector3.UP, PI * 0.5), at))
-		AmenitiesPlanner.FLOWER:
-			batch.add(lib.named_id("flowerbed"), Transform3D(Basis(), at))
-		AmenitiesPlanner.PLAY_CENTER:
-			batch.add(lib.named_id("playground"), Transform3D(Basis(), at))
 		AmenitiesPlanner.BOARD:
 			batch.add(lib.named_id("plank"), Transform3D(Basis(), at))
 		AmenitiesPlanner.BOARD_LAMP:

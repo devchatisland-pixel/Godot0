@@ -65,6 +65,12 @@ island has no building**, and the map holds **12 more hot air balloons** floatin
 sea and **12 more submarines** at random places of the open sea. The text below still describes the districts as
 they were planned: read the urban island, the fog island, the trees and the fences in it with these changes.
 
+**Central park (`scripts/world/central_park.gd`, `FREEMODELS/curated/central_park.glb`, made by
+`tools/make_central_park.py`):** the 30 x 24 cells of the park are one model in parts, nothing like the small parks
+of the commercial zone. A miniature railway goes round it and through the hill and stops at its station; rowing
+boats and swans go round the lake; the carousel and the sails of the mill turn. Every attraction is clickable. The
+billboard by the downtown tower keeps its place beside the hill (`AmenitiesPlanner.BILLBOARD_SPOT`).
+
 **Commercial zone without bare ground (`commercial_fill.gd`, the last step of the generation; models from
 `tools/make_city_parks.py`):** the bare ground of the shopping streets is laid out as small parks (squares with a
 fountain, ponds with a bridge, playgrounds, a rose garden, cafe terraces, planted strips; no trees, no lamps), and
@@ -151,7 +157,7 @@ of column 153 stays empty.
 | left of downtown | **Little Las Vegas** | casino palaces, neon towers, resorts, small bars, wedding chapels and clubs of every size, the cinema and the shopping center; the neon signs are all on the roofs, none at street level |
 | west coast | **West desert** | reaches the sea without a beach: the secret base ("area 51": airbase with runway, hangar, tower and jets, bunker, radio station), mesas, ranches and oil pumps |
 | south-west coast, next to the desert and Vegas | **Industrial zone and port** | 37 different industrial buildings and tanks (one of each model, eighteenth wave), container yards round the crane on the quay (no beach), the oil rig at sea |
-| centre | **Central park** | a large wood with a lake, a fountain and two crossing paths, ring roads all around |
+| centre | **Central park** | one big landscape: a lake with a temple on its island, a hill with a waterfall and a lookout tower, a palm house, a hedge maze, a theatre, tulips and a mill, and a little train all round it |
 | north-east | **Mountain forest** | a forest with three snow-capped mountains standing together far from the city (the one of the core is the biggest), and a wide sand beach on its coast; the forest thins to meadow at its edge |
 | below the park | **Civic center** | the main city hall and the police headquarters (each on its own plot), the bank, fire station, post office |
 | right of the park | **United Nations** | the U.N. tower (half the size it was) with a small emblem, on its own plot where everyone sees it |
@@ -180,7 +186,7 @@ cells of the first map and scaled by `CityConfig.map_scale`. The planners ask fo
 3. **`road_planner.gd`**: recursive splitting (BSP) into blocks. The borders of the park, the forest and the plots of the big buildings are cut first, so they become ring roads. The first splits are avenues with street lights.
 4. **`lot_planner.gd`**: blocks cut into lots, every building facing its street.
 5. **`service_planner.gd`**: the big buildings fill their plots; every main public building once, never two close together; then the small services of each district (4 hotels, 3 pharmacies...).
-6. **`landmark_planner.gd`**: the park lake and paths, the first mountain, the road to the Golden Gate, the lighthouses.
+6. **`landmark_planner.gd`**: the plot of the park lake, the first mountain, the road to the Golden Gate, the lighthouses.
 
 **2. Everything around it** (`core_embed.gd`, `extension_island.gd`, `extension_planner.gd`):
 
@@ -278,7 +284,7 @@ At night the fog turns dark blue-grey.
 | left of downtown | **Little Las Vegas** | casino palaces, neon towers, resorts, small bars, wedding chapels and clubs of every size, the cinema and the shopping center; the neon signs are all on the roofs, none at street level |
 | west coast | **West desert** | reaches the sea without a beach: the secret base ("area 51": airbase with runway, hangar, tower and jets, bunker, radio station), mesas, ranches and oil pumps |
 | south-west coast, next to the desert and Vegas | **Industrial zone and port** | 37 different industrial buildings and tanks (one of each model, eighteenth wave), container yards round the crane on the quay (no beach), the oil rig at sea |
-| centre | **Central park** | a large wood with a lake, a fountain and two crossing paths, ring roads all around |
+| centre | **Central park** | one big landscape: a lake with a temple on its island, a hill with a waterfall and a lookout tower, a palm house, a hedge maze, a theatre, tulips and a mill, and a little train all round it |
 | north-east | **Mountain forest** | a forest with three snow-capped mountains standing together far from the city (the one of the core is the biggest), and a wide sand beach on its coast; the forest thins to meadow at its edge |
 | below the park | **Civic center** | the main city hall and the police headquarters (each on its own plot), the bank, fire station, post office |
 | right of the park | **United Nations** | the U.N. tower (half the size it was) with a small emblem, on its own plot where everyone sees it |
@@ -307,7 +313,7 @@ cells of the first map and scaled by `CityConfig.map_scale`. The planners ask fo
 3. **`road_planner.gd`**: recursive splitting (BSP) into blocks. The borders of the park, the forest and the plots of the big buildings are cut first, so they become ring roads. The first splits are avenues with street lights.
 4. **`lot_planner.gd`**: blocks cut into lots, every building facing its street.
 5. **`service_planner.gd`**: the big buildings fill their plots; every main public building once, never two close together; then the small services of each district (4 hotels, 3 pharmacies...).
-6. **`landmark_planner.gd`**: the park lake and paths, the first mountain, the road to the Golden Gate, the lighthouses.
+6. **`landmark_planner.gd`**: the plot of the park lake, the first mountain, the road to the Golden Gate, the lighthouses.
 
 **2. Everything around it** (`core_embed.gd`, `extension_island.gd`, `extension_planner.gd`):
 

@@ -1,8 +1,8 @@
 class_name AmenitiesPlanner
 extends RefCounted
 ## Ground details added once the whole map is built, written into two layers of CityData:
-##   deco  the central park (paths from the streets to the fountain, a ring round the lake,
-##         benches, flowerbeds, a playground) and the boardwalk of the red district;
+##   deco  the central park (one landscape, drawn by CentralPark) and the boardwalk of the red
+##         district;
 ##   edge  how close a cell is to the border between desert and meadow, so the colours
 ##         blend and dry tufts and rocks can be scattered there.
 ## Nothing here moves a building: only free cells are used.
@@ -13,19 +13,16 @@ const Terrain := CityTypes.Terrain
 
 ## Values of CityData.deco.
 const PATH := 1
-const BENCH_X := 2
-const BENCH_Z := 3
-const FLOWER := 4
-const PLAY := 5          # a cell of the playground (no trees)
-const PLAY_CENTER := 6   # the top-left cell of the middle 2x2 of the playground (draws it)
 const BOARD := 7
 const BOARD_LAMP := 8
 const MUD := 11         # sand of the concert camp (ConcertSite)
 const LAWN := 13        # rough grass of the prison and antenna islands (MapPlacements)
+const LANDSCAPE := 14   # the central park: all of it is the model of CentralPark
 const TRAIL := 12       # the footpath from the concert camp to the nearest street
 
-## Half-width of the area searched for the park round its lake.
-const PARK_REACH := 48
+## Cells of the park (from its north-west corner) left free for the billboard of ScenicProps, beside
+## the hill and next to the downtown tower.
+const BILLBOARD_SPOT := Rect2i(6, 0, 5, 1)
 ## Boardwalk: width in cells inland of the sand, how far from the red district it goes,
 ## and a lamp every this many cells (a hash picks them).
 const BOARD_WIDTH := 2
@@ -67,91 +64,23 @@ func _park() -> void:
 			lake = _data.building_rect(b)
 	if lake.size.x <= 0:
 		return
+	# The park: everything round the lake up to the streets.
+	var park := lake
 	var c := lake.get_center()
-	# The park: the park ground (and its crossing paths) round the lake.
-	var park := Rect2i(c, Vector2i.ONE)
-	for y in range(c.y - PARK_REACH, c.y + PARK_REACH):
-		for x in range(c.x - PARK_REACH, c.x + PARK_REACH):
-			if _data.in_bounds(x, y) and _data.zone[_data.idx(x, y)] == Zone.PARK:
-				park = park.expand(Vector2i(x, y))
-	_data.central_park = park.grow(1)
-	# Two wide paths cross the park through the lake; a ring path goes round the lake.
-	for x in range(park.position.x, park.end.x):
-		_path(Vector2i(x, c.y - 1))
-		_path(Vector2i(x, c.y))
+	while park.position.x > 0 and _data.road[_data.idx(park.position.x - 1, c.y)] == 0:
+		park = park.grow_individual(1, 0, 0, 0)
+	while park.end.x < _data.size and _data.road[_data.idx(park.end.x, c.y)] == 0:
+		park = park.grow_individual(0, 0, 1, 0)
+	while park.position.y > 0 and _data.road[_data.idx(c.x, park.position.y - 1)] == 0:
+		park = park.grow_individual(0, 1, 0, 0)
+	while park.end.y < _data.size and _data.road[_data.idx(c.x, park.end.y)] == 0:
+		park = park.grow_individual(0, 0, 0, 1)
+	_data.central_park = park
+	var billboard := Rect2i(park.position + BILLBOARD_SPOT.position, BILLBOARD_SPOT.size)
 	for y in range(park.position.y, park.end.y):
-		_path(Vector2i(c.x - 1, y))
-		_path(Vector2i(c.x, y))
-	var ring := lake.grow(2)
-	for x in range(ring.position.x, ring.end.x):
-		_path(Vector2i(x, ring.position.y))
-		_path(Vector2i(x, ring.end.y - 1))
-	for y in range(ring.position.y, ring.end.y):
-		_path(Vector2i(ring.position.x, y))
-		_path(Vector2i(ring.end.x - 1, y))
-	# Diagonal paths from the corners of the ring to the corners of the park.
-	for s in [Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(1, 1)]:
-		var corner := Vector2i(ring.position.x if s.x < 0 else ring.end.x - 1,
-				ring.position.y if s.y < 0 else ring.end.y - 1)
-		var p := corner
-		while park.has_point(p):
-			_path(p)
-			_path(p + Vector2i(s.x, 0))
-			p += s
-	# Benches along the arms of the cross, on both sides, every six cells.
-	for k in range(6, PARK_REACH, 6):
-		for sgn in [-1, 1]:
-			_put(Vector2i(c.x + sgn * k, c.y - 2), BENCH_X)
-			_put(Vector2i(c.x + sgn * (k + 3), c.y + 1), BENCH_X)
-			_put(Vector2i(c.x - 2, c.y + sgn * k), BENCH_Z)
-			_put(Vector2i(c.x + 1, c.y + sgn * (k + 3)), BENCH_Z)
-	# Flowerbeds in the four quarters, a playground in the first quarter with room for it.
-	for o in [Vector2i(-9, -7), Vector2i(8, -7), Vector2i(-9, 6), Vector2i(8, 6)]:
-		for dy in 2:
-			for dx in 2:
-				_put(c + o + Vector2i(dx, dy), FLOWER)
-	# The playground: the free 3x3 square of park ground closest to the lake, 5+ cells away.
-	var best := Vector2i(-1, -1)
-	var best_d := INF
-	for y in range(park.position.y, park.end.y - 2):
-		for x in range(park.position.x, park.end.x - 2):
-			var d := Vector2(x + 1 - c.x, y + 1 - c.y).length()
-			if d >= 5.0 and d < best_d and _play_free(Vector2i(x, y)):
-				best_d = d
-				best = Vector2i(x, y)
-	if best.x >= 0:
-		for dy in 3:
-			for dx in 3:
-				_data.deco[_data.idx(best.x + dx, best.y + dy)] = PLAY
-		_data.deco[_data.idx(best.x + 1, best.y + 1)] = PLAY_CENTER
-
-
-func _path(p: Vector2i) -> void:
-	if not _data.in_bounds(p.x, p.y):
-		return
-	var i := _data.idx(p.x, p.y)
-	var z := _data.zone[i]
-	if (z == Zone.PARK or z == Zone.CIVIC) and _data.road[i] == 0 and _taken[i] == 0:
-		_data.deco[i] = PATH
-
-
-## Puts `value` on a free park cell (not a path, not a building).
-func _put(p: Vector2i, value: int) -> void:
-	if not _data.in_bounds(p.x, p.y):
-		return
-	var i := _data.idx(p.x, p.y)
-	if _data.zone[i] == Zone.PARK and _data.road[i] == 0 and _taken[i] == 0 and _data.deco[i] == 0:
-		_data.deco[i] = value
-
-
-## True when the 3x3 square at `at` (top-left) is all free park ground.
-func _play_free(at: Vector2i) -> bool:
-	for dy in 3:
-		for dx in 3:
-			var i := _data.idx(at.x + dx, at.y + dy)
-			if _data.zone[i] != Zone.PARK or _data.road[i] != 0 or _taken[i] == 1 or _data.deco[i] != 0:
-				return false
-	return true
+		for x in range(park.position.x, park.end.x):
+			if not billboard.has_point(Vector2i(x, y)):
+				_data.deco[_data.idx(x, y)] = LANDSCAPE
 
 
 # --- Boardwalk of the red district --------------------------------------------------------------
