@@ -38,7 +38,7 @@ const FAR_COLORS := {
 	Kind.WATCHTOWER: Color("8a6a45"), Kind.BEACH_HUT: Color("c9954a"), Kind.PIER: Color("8a6a45"), Kind.BOAT: Color("7a6a5a"),
 	Kind.FIRE_TRUCK: Color("c0392b"), Kind.BALLOON: Color("e2573b"), Kind.BILLBOARD: Color("d8d3c4"), Kind.UFO: Color("b9bcc6"), Kind.TANK: Color("5f6a4a"),
 	Kind.BUS_STOP: Color("3f8f5a"), Kind.SKYLINE_BLDG: Color("4a5068"),
-	Kind.BASKET_COURT: Color("7d7078"),
+	Kind.BASKET_COURT: Color("7d7078"), Kind.CITY_PARK: Color("7cc35d"),
 }
 
 ## Procedural meshes per kind (several names = variants picked by seed).
@@ -138,6 +138,9 @@ static func place(data: CityData, lib: ModelLibrary, i: int, batch: InstanceBatc
 	if far and kind == Kind.DRIVE_IN:
 		DriveInMeshes.place_far(xform, batch)
 		return
+	if far and kind == Kind.CITY_PARK:
+		ParkMeshes.place_far(xform, lib.bounds[pick["id"]], FAR_COLORS[kind], batch)
+		return
 	if far:
 		var box := xform * lib.bounds[pick["id"]]
 		var t := Transform3D(Basis.from_scale(box.size), box.get_center() - Vector3(0, box.size.y * 0.5, 0))
@@ -183,7 +186,7 @@ static func _pick_model_raw(data: CityData, lib: ModelLibrary, i: int, facing_ov
 	var facing: int = data.b_facing[i] if facing_override < 0 else facing_override
 	var seed: int = data.b_seed[i]
 	var density: float = data.b_height[i]
-	if kind == Kind.ADDED:
+	if kind == Kind.ADDED or kind == Kind.CITY_PARK:
 		return _pick_added(data, lib, i, facing)
 	var candidates := ModelPools.candidates(data, lib, i, kind)
 	var forced: int = lib.names.find(data.b_model.get(i, "")) if data.b_model.has(i) else -1

@@ -65,6 +65,12 @@ island has no building**, and the map holds **12 more hot air balloons** floatin
 sea and **12 more submarines** at random places of the open sea. The text below still describes the districts as
 they were planned: read the urban island, the fog island, the trees and the fences in it with these changes.
 
+**Commercial zone without bare ground (`commercial_fill.gd`, the last step of the generation; models from
+`tools/make_city_parks.py`):** the bare ground of the shopping streets is laid out as small parks (squares with a
+fountain, ponds with a bridge, playgrounds, a rose garden, cafe terraces, planted strips; no trees, no lamps), and
+the strips one cell wide along a street get small shops. A lot cleared by hand only ever gets green, and the stripe
+of column 153 stays empty.
+
 **Latest additions (`map_additions.gd`, `fog_base_sites.gd`, `fog_base.gd`):**
 
 * **Fog island**: the "SEASON 2" title is switched off (`FogIsland.SHOW_TITLE`) and the fog is gone (clear sky,

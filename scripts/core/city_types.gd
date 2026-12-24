@@ -120,6 +120,7 @@ enum Kind {
 	SKYLINE_BLDG,     # tower of the night skyline pack on the urban island (UrbanSkyline); seed = model
 	BASKET_COURT,     # basketball court with its two hoops (MapRetouch)
 	ADDED,            # a model placed by hand (MapPlacements); b_model names it
+	CITY_PARK,        # small park of the commercial zone (CommercialFill); b_model names it
 }
 
 const SERVICE_KINDS: Array[int] = [
