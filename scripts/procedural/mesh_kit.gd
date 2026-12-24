@@ -214,6 +214,19 @@ func gable(min_c: Vector3, size: Vector3, color: Color, gable_color: Color) -> v
 	_tri(Vector3(x0, y0, z1), Vector3(x0, y1, zm), Vector3(x0, y0, z0), Vector3.LEFT, gable_color)
 
 
+## Upright slab: a convex outline drawn in the XY plane (counter-clockwise), from depth z0 to z1.
+func prism(outline: PackedVector2Array, z0: float, z1: float, color: Color) -> void:
+	var n := outline.size()
+	for i in n:
+		var a := outline[i]
+		var b := outline[(i + 1) % n]
+		_quad(Vector3(a.x, a.y, z0), Vector3(b.x, b.y, z0), Vector3(b.x, b.y, z1), Vector3(a.x, a.y, z1),
+				Vector3(b.y - a.y, a.x - b.x, 0).normalized(), color)
+		if i > 0 and i < n - 1:
+			_tri(Vector3(outline[0].x, outline[0].y, z1), Vector3(a.x, a.y, z1), Vector3(b.x, b.y, z1), Vector3.BACK, color)
+			_tri(Vector3(outline[0].x, outline[0].y, z0), Vector3(a.x, a.y, z0), Vector3(b.x, b.y, z0), Vector3.FORWARD, color)
+
+
 ## Rows of dark windows on the four facades of a box (thin boxes 0.01 out).
 func windows(min_c: Vector3, size: Vector3, floors: int, per_side: int, color: Color,
 		from_floor: int = 0) -> void:
