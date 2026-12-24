@@ -50,7 +50,7 @@ static func describe(data: CityData, lib: ModelLibrary, i: int) -> Dictionary:
 	return {
 		"id": i,
 		"uid": "B-%05d" % i,
-		"name": NAMES.get(kind_name, kind_name.capitalize()),
+		"name": "Neon: " + VegasNeons.title(data.b_neon[i]) if data.b_neon.has(i) else NAMES.get(kind_name, kind_name.capitalize()),
 		"kind": kind_name,
 		"category": cat,
 		"model": lib.model_name(model_id) if model_id >= 0 else "(no model: ground detail)",

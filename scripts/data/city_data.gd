@@ -41,6 +41,8 @@ var b_sign := PackedByteArray()      # neon sign on the building: 0 none, else a
 ## Building id -> more signs on the same building: [[ModelCatalog.Cat, mount ("roof", "face"...)]]
 ## (MapRetouch; BuildingExtras.SIGNS says how each is drawn).
 var b_more_signs := {}
+## Building id -> name of the neon on its board (VegasNeons).
+var b_neon := {}
 
 # Chunk index -> building ids whose lot origin is inside the chunk
 var chunk_buildings: Array[PackedInt32Array] = []

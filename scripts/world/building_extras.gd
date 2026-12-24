@@ -38,6 +38,8 @@ static func place_extras(data: CityData, lib: ModelLibrary, i: int, kind: int,
 		_place_sign(data, lib, i, pid, xform, batch, data.b_sign[i])
 	for more: Array in data.b_more_signs.get(i, []):
 		_place_sign(data, lib, i, pid, xform, batch, more[0], more[1])
+	if data.b_neon.has(i):
+		VegasNeons.place(data, lib, i, pid, xform, batch)
 	match kind:
 		Kind.TELECOM_TOWER, Kind.BT_TOWER:
 			if lib.model_name(pid) == MapChanges.RADIO_TOWER:
