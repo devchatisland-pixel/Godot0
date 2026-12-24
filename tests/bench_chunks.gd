@@ -14,6 +14,7 @@ func _init() -> void:
 	EntertainmentMeshes.build_all(lib)
 	NatureMeshes.build_all(lib)
 	ParkMeshes.build_all(lib)
+	FloraMeshes.build_all(lib)
 	CivicMeshes.build_all(lib)
 	var side := data.chunks_per_side()
 	var c := data.centers[0] / cfg.chunk_size
@@ -31,6 +32,7 @@ func _init() -> void:
 					BuildingPlacer.place(data, lib, id, batch, far)
 				if not far:
 					GroundPlacer.place_cells(data, lib, data.chunk_rect(key.x, key.y), batch)
+				FloraPlacer.place_cells(data, lib, data.chunk_rect(key.x, key.y), batch, far)
 				draws += batch.transforms.size() + int(not batch.boxes.is_empty())
 				for k in batch.transforms:
 					inst += batch.transforms[k].size() / 12

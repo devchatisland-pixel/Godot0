@@ -15,6 +15,8 @@ var road := PackedByteArray()
 var elevation := PackedByteArray()
 ## 0..1 forest density used for trees in nature areas.
 var forest := PackedByteArray()
+## What grows on the cell (ForestSites): 0 nothing, else 1 + the index in FloraMeshes.NAMES.
+var flora := PackedByteArray()
 ## 1 where the shore is rocky instead of sandy.
 var rocky := PackedByteArray()
 ## 1 where a building stands (trees, palms and cacti avoid these cells).
@@ -62,6 +64,8 @@ var bridge := Vector2i(-1, -1)
 var west_bridge := Vector3i(-1, -1, -1)
 ## The central park round the pond (AmenitiesPlanner); GroundPlacer grows fewer trees there.
 var central_park := Rect2i()
+## The props of ScenicProps, planned once (ForestSites) and drawn by MapVehicles.
+var scenic_props: Array[Dictionary] = []
 ## The island hidden in the fog, east of the map (FogIslandShaper).
 var fog: FogIslandShaper
 
@@ -75,6 +79,7 @@ func _init(p_size: int, p_chunk: int) -> void:
 	road.resize(n)
 	elevation.resize(n)
 	forest.resize(n)
+	flora.resize(n)
 	rocky.resize(n)
 	occupied.resize(n)
 	deco.resize(n)

@@ -39,10 +39,6 @@ const DRY_GRASS := Color("c7bb78")
 const MUD := Color("ead9a4")
 const TRAIL := Color("a08060")
 
-## How far (cells) the noise moves the forest shade of the meadows (see _forest_tint).
-const FOREST_WARP := 9.0
-const FOREST_TAPS: Array[Vector2i] = [Vector2i(0, 0), Vector2i(2, 0), Vector2i(-2, 0), Vector2i(0, 2), Vector2i(0, -2)]
-
 ## Sea colour, also used as background so the ocean looks endless.
 const DEEP_SEA := Color(0.16, 0.45, 0.66)
 
@@ -111,7 +107,7 @@ func _zone_texture(data: CityData) -> ImageTexture:
 			var z: int = data.zone[i]
 			c = lut[z]
 			if z == CityTypes.Zone.NATURE:
-				c = GRASS.lerp(FOREST, _forest_tint(data, noise, i % data.size, i / data.size))
+				c = GRASS.lerp(FOREST, float(data.forest[i]) / 255.0)
 			var deco: int = data.deco[i]
 			if deco == AmenitiesPlanner.PATH:
 				c = PATH
@@ -138,26 +134,6 @@ func _zone_texture(data: CityData) -> ImageTexture:
 		bytes[i * 4 + 3] = 0 if data.rocky[i] == 1 else (128 if data.rocky[i] == 2 else 255)
 	var img := Image.create_from_data(data.size, data.size, false, Image.FORMAT_RGBA8, bytes)
 	return ImageTexture.create_from_image(img)
-
-
-## Forest shade of a meadow cell, read a few cells away along a slow noise and averaged, so
-## that a thinned block of the forest leaves no ruler-straight edge on the ground. Colour
-## only: the forest values themselves (trees) stay.
-func _forest_tint(data: CityData, noise: FastNoiseLite, x: int, y: int) -> float:
-	var wx := x + int(noise.get_noise_2d(x, y) * FOREST_WARP)
-	var wy := y + int(noise.get_noise_2d(x + 137.0, y) * FOREST_WARP)
-	var sum := 0
-	var count := 0
-	for tap in FOREST_TAPS:
-		if not data.in_bounds(wx + tap.x, wy + tap.y):
-			continue
-		var i := data.idx(wx + tap.x, wy + tap.y)
-		if data.zone[i] == CityTypes.Zone.NATURE:
-			sum += data.forest[i]
-			count += 1
-	if count == 0:
-		return float(data.forest[data.idx(x, y)]) / 255.0
-	return float(sum) / float(count) / 255.0
 
 
 ## 1 on a rocky shore, spread to the cells beside it that are no sand beach, so that the

@@ -63,6 +63,8 @@ var _taken := PackedByteArray()
 
 
 static func plan(data: CityData) -> Array[Dictionary]:
+	if not data.scenic_props.is_empty():
+		return data.scenic_props
 	var s := ScenicProps.new()
 	s._d = data
 	s._taken.resize(data.size * data.size)
@@ -79,6 +81,7 @@ static func plan(data: CityData) -> Array[Dictionary]:
 	s._lonely_beaches()
 	s._park_billboard()
 	s._by_hand()
+	data.scenic_props = s.out
 	return s.out
 
 

@@ -2,7 +2,7 @@ class_name ChunkStreamer
 extends Node3D
 ## Streams the city around the camera.
 ## Every chunk has two optional representations:
-##   far  - one coloured box per building (1 draw call per chunk, few KB)
+##   far  - one coloured box per building (1 draw call per chunk, few KB) and simplified trees
 ##   near - real models, roads, trees and lights (MultiMesh per model)
 ## Both are built on worker threads (pure data), turned into nodes on the main
 ## thread a few per frame, and evicted least-recently-used when over budget.
@@ -149,6 +149,7 @@ func _run_job(key: Vector2i, far: bool) -> void:
 		BuildingPlacer.place(_data, _lib, id, batch, far)
 	if not far:
 		GroundPlacer.place_cells(_data, _lib, _data.chunk_rect(key.x, key.y), batch)
+	FloraPlacer.place_cells(_data, _lib, _data.chunk_rect(key.x, key.y), batch, far)
 	_mutex.lock()
 	_results.append([key, far, batch])
 	_mutex.unlock()
