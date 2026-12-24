@@ -116,7 +116,7 @@ func _init() -> void:
 	var from := _at(data, Kind.SKYLINE_BLDG, MapChanges.ROOF_NEON_FROM)
 	var to := _at(data, Kind.SKYLINE_BLDG, MapChanges.ROOF_NEON_TO)
 	_check(from >= 0 and to >= 0 and not data.b_more_signs.has(from) and data.b_more_signs.has(to), "roof neon moved")
-	for s in [[MapChanges.PRIVE_TOWER, "NEON_CLUB_PRIVE"], [Vector2i(67, 203), "NEON_BAR"]]:
+	for s in [[MapChanges.CLUB_TOWER, "NEON_CLUB_BOLD"], [Vector2i(67, 203), "NEON_BAR"]]:
 		var tower := _at(data, Kind.SKYLINE_BLDG, s[0])
 		_check(tower >= 0 and data.b_sign[tower] == ModelCatalog.Cat[s[1]], "%s on the tower at %s" % [s[1], s[0]])
 	var pac := _at(data, Kind.SKYLINE_BLDG, MapChanges.PACMAN_TOWER)

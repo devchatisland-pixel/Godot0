@@ -17,7 +17,7 @@ const VEHICLES := [
 	["police_us_cruiser", Vector2(102.6, 166.2), Vector2(0, -1), "Police car (roadblock)"],
 	["police_jp_black", Vector2(119.8, 142.5), Vector2(1, 0), ""],          # in front of the bunker
 	["p54_43_tractor_vintage_trailer", Vector2(276.5, 233.0), Vector2(0, 1), ""],
-	["p54_21_harvester_olive", Vector2(272.5, 268.0), Vector2(1, 0), ""],
+	["p54_21_harvester_olive", Vector2(272.5, 268.0), Vector2(0, 1), ""],
 	["p54_26_pickup_40s_red", Vector2(277.0, 245.7), Vector2(1, 0), ""],
 	["p54_46_helicopter_military", Vector2(110.7, 141.0), Vector2(1, 0), "", 0.45],
 	["school_bus", Vector2(238.5, 203.2), Vector2(1, 0), "", 0.62],          # parking lot south of the school
@@ -36,12 +36,12 @@ const DRIVE_IN_CARS := ["m8_sedan_mustard", "m8_pickup_blue", "m8_pickup_olive",
 ## Pack models: [file, node, cell position, heading, height above the ground, scale, title].
 const MODELS := [
 	["boat_wooden", "boat_wooden", Vector2(221.0, 366.0), Vector2(0, 1), -BOAT_DRAUGHT, 1.0, "Wooden boat"],
-	["boat_cargo", "boat_cargo", Vector2(78.0, 242.0), Vector2(0, 1), -BOAT_DRAUGHT, 1.0, "Cargo ship"],
-	["boat_simple", "boat_simple", Vector2(48.0, 300.0), Vector2(1, 0), -BOAT_DRAUGHT, 1.0, "Boat"],
+	["boat_cargo", "boat_cargo", Vector2(106.0, 264.0), Vector2(0, 1), -BOAT_DRAUGHT, 1.0, "Cargo ship"],    # off the quay of the port
+	["boat_simple", "boat_simple", Vector2(92.0, 332.0), Vector2(1, 0), -BOAT_DRAUGHT, 1.0, "Boat"],
 	["boat_simple", "boat_simple", Vector2(330.0, 52.0), Vector2(-1, 0), -BOAT_DRAUGHT, 1.0, "Boat"],
-	["boat_fishing", "boat_fishing", Vector2(92.0, 332.0), Vector2(1, 0), -BOAT_DRAUGHT, 1.0, "Fishing boat"],
+	["boat_fishing", "boat_fishing", Vector2(48.0, 300.0), Vector2(1, 0), -BOAT_DRAUGHT, 1.0, "Fishing boat"],
 	["boat_fishing", "boat_fishing", Vector2(292.0, 26.0), Vector2(0, 1), -BOAT_DRAUGHT, 1.0, "Fishing boat"],
-	["carrier", "carrier", Vector2(325.0, 222.0), Vector2(1, 0), -CARRIER_DRAUGHT, 1.0, "Aircraft carrier"],
+	["carrier", "carrier", FogIsland.CARRIER_BANK, Vector2(1, 0), -CARRIER_DRAUGHT, 1.0, "Aircraft carrier"],  # in the fog, south-east
 	# Three F-14 in a V over the sea north of the main island, near the prison.
 	["jet_f14", "jet_f14", Vector2(80.0, 30.0), Vector2(1, 0), 7.0, 2.0, "F-14 Tomcat"],
 	["jet_f14", "jet_f14", Vector2(76.8, 26.8), Vector2(1, 0), 7.0, 2.0, "F-14 Tomcat"],
@@ -52,7 +52,7 @@ const MODELS := [
 	["army_apc", "apc_ee11_aa", Vector2(202.5, 322.5), Vector2(1, 0), 0.0, 1.0, "Armoured car"],
 	["army_tanks", "tank_t55", Vector2(105.5, 148.6), Vector2(0, -1), 0.0, 1.0, "T-55 tank"],
 	["army_tanks", "tank_t55", Vector2(107.0, 148.6), Vector2(0, -1), 0.0, 1.0, "T-55 tank"],
-	["balloon", "balloon", Vector2(258.0, 143.0), Vector2(0, 1), 7.0, 1.0, "Hot air balloon"],
+	["balloon", "balloon", Vector2(285.0, 115.0), Vector2(0, 1), 7.0, 1.0, "Hot air balloon"],
 ]
 
 ## Added after the others, so that no number moves (same columns as VEHICLES).
@@ -61,6 +61,11 @@ const LATE_VEHICLES := [
 	["humvee_grey", Vector2(303.4, 193.6), Vector2(1, 0), ""],
 	# Alone in the emptiest part of the desert, in the middle of its clearing (MapPlacements.CLEARED).
 	["p54_12_wreck_chassis", Vector2(105.5, 200.5), Vector2(0, 1), ""],
+]
+## Added after the ambulances, so that no number moves (same columns as VEHICLES).
+const LAST_VEHICLES := [
+	# A second school bus beside the first one.
+	["school_bus", Vector2(238.5, 203.95), Vector2(1, 0), "", 0.62],
 ]
 const AMBULANCE := "p54_11_ambulance"
 ## From the front of a hospital lot to the middle of its ambulance (cells).
@@ -91,6 +96,8 @@ func build(lib: ModelLibrary, data: CityData) -> void:
 	for b in data.building_count():
 		if data.b_kind[b] == CityTypes.Kind.MAIN_HOSPITAL or data.b_kind[b] == CityTypes.Kind.HOSPITAL:
 			n += _ambulance(lib, data, b, n)
+	for v in LAST_VEHICLES:
+		n += _vehicle(lib, v[0], v[1], v[2], v[3], 0.0, n, v[4])
 	print("[Extras] %d placed" % n)
 
 

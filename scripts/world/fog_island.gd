@@ -43,6 +43,15 @@ var _clear := Vector3(-1000.0, -1000.0, 0.0)
 const CLEAR_RADIUS := 6.0
 ## How wide the fog fades back in around that clear strip.
 const CLEAR_FADE := 9.0
+## A small bank of its own off the south-east coast, where the aircraft carrier of MapExtras lies
+## (cells of the map), and its billows: [offset from the carrier, height, size, opacity].
+const CARRIER_BANK := Vector2(476, 250)
+const CARRIER_PUFFS := [
+	[Vector2(-10, -4), 2.0, 17.0, 0.6], [Vector2(-3, -8), 3.5, 19.0, 0.55],
+	[Vector2(6, -7), 2.0, 16.0, 0.6], [Vector2(11, 1), 2.5, 18.0, 0.5],
+	[Vector2(4, 7), 1.5, 15.0, 0.45], [Vector2(-7, 6), 2.0, 16.0, 0.5],
+	[Vector2(0, -1), 5.0, 14.0, 0.35],
+]
 
 
 func build(cfg: CityConfig, data: CityData, lib: ModelLibrary) -> void:
@@ -210,6 +219,10 @@ func _build_puffs(fog: FogIslandShaper, count: int) -> void:
 			continue
 		puffs.append([Vector3(p.x, y, p.y), size, h % 4, 0.6 + float((h >> 12) & 3) * 0.08,
 				0.45 if i % 5 == 0 else 0.0])
+	for k in CARRIER_PUFFS.size():
+		var pf: Array = CARRIER_PUFFS[k]
+		var at: Vector2 = CARRIER_BANK + pf[0]
+		puffs.append([Vector3(at.x, pf[1], at.y), pf[2], k % 4, pf[3], 0.0])
 	for k in PLUMES.size():
 		var base: Vector2 = fog.origin + PLUMES[k]
 		for j in 7:
