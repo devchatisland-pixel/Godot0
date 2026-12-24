@@ -66,10 +66,17 @@ func _on_tap(screen_pos: Vector2) -> void:
 	var p := _pick_prop(from, dir)
 	if b.x < 0 and p.x < 0:
 		clear()
-	elif p.x >= 0 and (b.x < 0 or p.y < b.y):
+	elif p.x >= 0 and (b.x < 0 or p.y < b.y or _stands_on(int(p.x), int(b.x))):
 		select_prop(int(p.x))
 	else:
 		select(int(b.x))
+
+
+## True when prop `k` is one placed by hand that stands inside the lot of building `b` (a
+## helicopter on the airbase): the click means the prop, not the building round it.
+func _stands_on(k: int, b: int) -> bool:
+	var info: Dictionary = _props[k]["info"]
+	return info["kind"] == "EXTRA" and _data.building_rect(b).has_point(info["cell"])
 
 
 ## Registers every child MeshInstance3D of `root` that has a "pick" meta (a Dictionary with

@@ -179,6 +179,8 @@ static func _pick_model_raw(data: CityData, lib: ModelLibrary, i: int, facing_ov
 	var facing: int = data.b_facing[i] if facing_override < 0 else facing_override
 	var seed: int = data.b_seed[i]
 	var density: float = data.b_height[i]
+	if kind == Kind.ADDED:
+		return _pick_added(data, lib, i, facing)
 	var candidates := ModelPools.candidates(data, lib, i, kind)
 	var forced: int = lib.names.find(data.b_model.get(i, "")) if data.b_model.has(i) else -1
 	if forced >= 0:
@@ -284,6 +286,21 @@ static func _pick_model_raw(data: CityData, lib: ModelLibrary, i: int, facing_ov
 	if KIND_LIFT.has(kind):
 		placed.origin.y += KIND_LIFT[kind]
 	return {"id": id, "xform": placed}
+
+
+## The model a hand-placed building names (MapPlacements), centred in its lot.
+static func _pick_added(data: CityData, lib: ModelLibrary, i: int, facing: int) -> Dictionary:
+	var model: String = data.b_model.get(i, "")
+	var id := lib.named_id(ModelLibrary.ADDED_PREFIX + model)
+	if id < 0:
+		id = lib.named_id(model) # a procedural mesh
+	if id < 0:
+		return {}
+	# The fronts of the catalog vehicles point the other way from those of the buildings.
+	var turn := (facing + 2) % 4 if MapPlacements.VEHICLES.has(model) else facing
+	var r := data.building_rect(i)
+	var scale := _sized(minf(_room(lib, id, r, turn), 1.0), data.b_scale[i])
+	return {"id": id, "xform": _fit(lib, id, r, turn, scale, 1.0, 0.0, false)}
 
 
 ## `base` times the building's size factor; a negative factor is an absolute scale (ManualEdits).
