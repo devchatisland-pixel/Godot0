@@ -59,8 +59,8 @@ islands have twice the area, with the same number of buildings of every kind and
 trees, the same zones touching each other, and roads that form one clean network. The city sits in the
 west part of the main island; the districts around it are round blobs, not squares. On screen north-west is up. Special buildings are kept far from each other on purpose.
 
-**Drastic changes (`map_overhaul.gd`, and the removal of the code that drew them):** there are **no trees (but in the parks), palms or
-fences** any more (cacti stay), the **urban island has no building** (its streets and ground stay), the **fog
+**Drastic changes (`map_overhaul.gd`, and the removal of the code that drew them):** there are **no trees but in the parks and the nature
+zone, and no fences** any more (cacti stay), the **urban island has no building** (its streets and ground stay), the **fog
 island has no building**, and the map holds **12 more hot air balloons** floating at random places over land and
 sea and **12 more submarines** at random places of the open sea. The text below still describes the districts as
 they were planned: read the urban island, the fog island, the trees and the fences in it with these changes.
@@ -75,6 +75,12 @@ on purpose. The billboard by the downtown tower keeps its place on its north sid
 fountain, ponds with a bridge, playgrounds, a rose garden, cafe terraces, planted strips), with small trees and no lamps, and
 the strips one cell wide along a street get small shops. A lot cleared by hand only ever gets green, and the stripe
 of column 153 stays empty.
+
+**Forests and palms (`forest_sites.gd`, the very last step; `flora_placer.gd`, `flora_meshes.gd`; models from
+`tools/make_nature_trees.py`):** the nature zone has woods with clearings and soft edges (oaks, elms, birches, pines round
+the mountains), lone trees and bushes in its meadows, and palms on its sand beaches, in groves. They grow round
+everything that stands: one or two cells stay free beside a building, a street or a prop. No tree in the city outside
+its parks, in the desert, on the fields, on the other islands or on rocky shores. Zoomed out, each plant is drawn with some 20 triangles.
 
 **Latest additions (`map_additions.gd`, `fog_base_sites.gd`, `fog_base.gd`):**
 

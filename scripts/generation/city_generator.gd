@@ -96,6 +96,8 @@ func generate() -> CityData:
 	print("[City] road cells of empty loops removed: ", RoadNetwork.open_empty_loops(data))
 	# The bare ground left in the commercial zone: small parks, and shops on the narrow strips.
 	print("[City] commercial zone filled: ", CommercialFill.apply(data))
+	# Last: the woods of the nature zone and the palms of its beaches, round all that stands.
+	print("[City] forests: ", ForestSites.apply(data, _cfg.seed))
 	data.build_chunk_index()
 	_report(1.0, "City ready")
 	var services: Dictionary = core["services"].duplicate()

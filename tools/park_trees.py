@@ -1,6 +1,6 @@
 """The trees of the parks (own models, CC0): oaks, elms, birches and pines, their crowns in uneven lumps
-of leaves, darker below and lighter above. Used by tools/make_central_park.py and
-tools/make_city_parks.py, which put MATERIALS among theirs.
+of leaves, darker below and lighter above. Used by tools/make_central_park.py, tools/make_city_parks.py
+and tools/make_nature_trees.py, which put MATERIALS among theirs.
 """
 import numpy as np
 
@@ -37,12 +37,14 @@ def fast_quad(m, mat, pts, n):
 P.quad = fast_quad
 
 
-def ico():
+def ico(fine=True):
     t = (1 + 5 ** 0.5) / 2
     v = [(-1, t, 0), (1, t, 0), (-1, -t, 0), (1, -t, 0), (0, -1, t), (0, 1, t), (0, -1, -t), (0, 1, -t), (t, 0, -1), (t, 0, 1), (-t, 0, -1), (-t, 0, 1)]
     v = [np.array(p) / np.linalg.norm(p) for p in v]
     f = [(0, 11, 5), (0, 5, 1), (0, 1, 7), (0, 7, 10), (0, 10, 11), (1, 5, 9), (5, 11, 4), (11, 10, 2), (10, 7, 6), (7, 1, 8),
          (3, 9, 4), (3, 4, 2), (3, 2, 6), (3, 6, 8), (3, 8, 9), (4, 9, 5), (2, 4, 11), (6, 2, 10), (8, 6, 7), (9, 8, 1)]
+    if not fine:
+        return np.array(v), f
     mid, out = {}, []
     def half(a, b):
         k = (min(a, b), max(a, b))
@@ -58,20 +60,21 @@ def ico():
 
 
 ICO_V, ICO_F = ico()
+ROUGH = ico(fine=False)                                        # 20 faces instead of 80
 
 
-def leaves(m, tone, c, r, rng, low, high):
+def leaves(m, tone, c, r, rng, low, high, ball=(ICO_V, ICO_F), flat=1.0):
     """A lump of leaves: an uneven ball, darker below and lighter above (low..high = the whole crown)."""
-    v = ICO_V * (1 + rng.uniform(-0.1, 0.1, (len(ICO_V), 1))) * np.asarray(r) + np.asarray(c)
-    for f in ICO_F:
+    v = ball[0] * (1 + rng.uniform(-0.1, 0.1, (len(ball[0]), 1))) * np.asarray(r) + np.asarray(c)
+    for f in ball[1]:
         p = v[list(f)]
         n = np.cross(p[1] - p[0], p[2] - p[0])
         n = n / np.linalg.norm(n)
         if n[1] < -0.75:
             continue
-        # Soft light: half the flat side, half the round of the ball.
-        ball = [(q - c) / np.linalg.norm(q - c) for q in p]
-        ns = [(n + b) / np.linalg.norm(n + b) for b in ball]
+        # Soft light: half the flat side (`flat`: less of it), half the round of the ball.
+        out = [(q - c) / np.linalg.norm(q - c) for q in p]
+        ns = [(n * flat + b) / np.linalg.norm(n * flat + b) for b in out]
         light = 0.55 * (p[:, 1].mean() - low) / (high - low) + 0.45 * (n[1] * 0.5 + 0.5) + rng.uniform(-0.05, 0.05)
         m.tris(tone + ('_a' if light < 0.42 else '_b' if light < 0.68 else '_c'), p, ns)
 
