@@ -634,7 +634,7 @@ scripts/
   procedural/ mesh_kit.gd (low-poly builder), sign_atlas.gd (signs + night materials),
               service_meshes.gd, civic_meshes.gd (bank, U.N., prison), landmark_meshes.gd,
               entertainment_meshes.gd (Las Vegas), nature_meshes.gd (desert, coast),
-              public_meshes.gd (post office, cemetery; museums and hotels as fallbacks), military_meshes.gd (bunker, airbase),
+              public_meshes.gd (post office; museums and hotels as fallbacks), cemetery_meshes.gd (walled cemetery with its chapel), military_meshes.gd (bunker, airbase),
               farm_meshes.gd (crop fields)
   world/      chunk_streamer.gd (LOD + streaming), building_placer.gd, model_pools.gd, day_night.gd,
               ground_placer.gd, instance_batch.gd, ground_layer.gd, fog_island.gd
