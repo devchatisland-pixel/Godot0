@@ -44,18 +44,11 @@ static func place_cells(data: CityData, lib: ModelLibrary, rect: Rect2i, batch: 
 				_place_deco(data, lib, x, y, data.deco[i], batch)
 				continue
 			var z: int = data.zone[i]
-			if YARD_LAMPS.has(z) and not lights.is_empty() and data.terrain[i] == CityTypes.Terrain.LAND:
-				_yard_lamp(lib, x, y, YARD_LAMPS[z], lights, batch)
 			if z == Zone.DESERT:
 				_scatter(x, y, 0.035 * ts, 0.1, cactus, batch)
 			if data.edge[i] != 0:
 				_place_edge(lib, x, y, data.edge[i], batch)
 
-
-## Zones with a lamp on a free cell now and then: the chance per cell.
-const YARD_LAMPS := {Zone.INDUSTRIAL: 0.02, Zone.FARM: 0.007}
-## Width of the glow round a lamp (cells).
-const GLOW_SIZE := 0.75
 
 ## Where no cactus or tuft grows: round both ends of the metal bridge to the urban island.
 const BRIDGE_CLEAR_X := Vector2i(5, 9)
@@ -68,24 +61,6 @@ static func _bridge_clearing(data: CityData) -> Rect2i:
 		return Rect2i()
 	var x0 := wb.y - BRIDGE_CLEAR_X.x
 	return Rect2i(x0, wb.z - BRIDGE_CLEAR_Y, wb.x + BRIDGE_CLEAR_X.y - x0, BRIDGE_CLEAR_Y * 2 + 1)
-
-
-## A lamp post, its bulb and the warm light round it (seen at night only).
-static func _lamp(lib: ModelLibrary, at: Transform3D, lights: PackedInt32Array, batch: InstanceBatch) -> void:
-	batch.add(lights[0], at)
-	batch.add(lib.named_id("lamp_bulb"), at * Transform3D(Basis(), BULB_OFFSET))
-	var glow := lib.named_id("lamp_glow_street")
-	if glow >= 0:
-		batch.add(glow, at * Transform3D(Basis.from_scale(Vector3.ONE * GLOW_SIZE), BULB_OFFSET))
-
-
-## A lamp here and there in the yards of the port and on the farms.
-static func _yard_lamp(lib: ModelLibrary, x: int, y: int, chance: float, lights: PackedInt32Array,
-		batch: InstanceBatch) -> void:
-	var h := CityTypes.hash2(x, y, 733)
-	if float(h & 1023) / 1024.0 < chance:
-		_lamp(lib, Transform3D(Basis(Vector3.UP, float(h >> 10 & 3) * PI * 0.5), Vector3(x + 0.5, 0.0, y + 0.5)),
-				lights, batch)
 
 
 # --- Park, boardwalk and the border of the desert -------------------------------------------------
@@ -153,18 +128,17 @@ static func _place_road(data: CityData, lib: ModelLibrary, x: int, y: int, road:
 	else:
 		var box := lib.named_id("box")
 		batch.add(box, Transform3D(Basis.from_scale(Vector3(1, 0.02, 1)), center))
-	# Street lights on both sidewalks of straight avenues, every third cell, and on one
-	# sidewalk of straight streets, every fourth.
-	var avenue := (road & 3) == CityTypes.ROAD_AVENUE
-	if not lights.is_empty() and (mask == 5 or mask == 10):
-		if (x + y) % (3 if avenue else 4) == 0 and (road & CityTypes.ROAD_BRIDGE_FLAG) == 0:
+	# Street lights on both sidewalks of straight avenues, every third cell.
+	if (road & 3) == CityTypes.ROAD_AVENUE and not lights.is_empty() and (mask == 5 or mask == 10):
+		if (x + y) % 3 == 0 and (road & CityTypes.ROAD_BRIDGE_FLAG) == 0:
 			var along_x := mask == 10
-			for s: float in ([-1.0, 1.0] if avenue else [1.0]):
+			for s in [-1.0, 1.0]:
 				var off := Vector3(0, 0, s * 0.47) if along_x else Vector3(s * 0.47, 0, 0)
 				# The lamp arm points to -Z in the model: turn it towards the road.
 				var yaw := atan2(off.x, off.z)
 				var lamp := Transform3D(Basis(Vector3.UP, yaw), center + off)
-				_lamp(lib, lamp, lights, batch)
+				batch.add(lights[0], lamp)
+				batch.add(lib.named_id("lamp_bulb"), lamp * Transform3D(Basis(), BULB_OFFSET))
 
 
 # --- Scatter -------------------------------------------------------------------------------------
