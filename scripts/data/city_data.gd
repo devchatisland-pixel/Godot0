@@ -37,6 +37,8 @@ var b_sign_facing := PackedByteArray() # facing the sign was set up for (the sig
 var b_lay := PackedByteArray()       # 1 = a flat model (crop field) is laid along the facing (ManualEdits)
 ## Building id -> name of the model it must use (ManualEdits "model").
 var b_model := {}
+## The building that carries the U.N. emblem in place of the U.N. tower (MapPlacements), or -1.
+var un_emblem_on := -1
 var b_sign := PackedByteArray()      # neon sign on the building: 0 none, else a ModelCatalog.Cat (ManualEdits)
 ## Building id -> more signs on the same building: [[ModelCatalog.Cat, mount ("roof", "face"...)]]
 ## (MapRetouch; BuildingExtras.SIGNS says how each is drawn).

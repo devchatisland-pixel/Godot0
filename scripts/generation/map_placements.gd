@@ -59,6 +59,27 @@ const ISLET_AT := Vector2(99, 355)
 const ISLET_RADII := Vector2(9.5, 6.5)
 const ISLET_TURN := 0.5
 const ISLET_LOT := Vector2i(96, 353)
+const ISLET_SEED := 2412
+## The islet of the pirate grave (B-01212), reshaped the same way: centre, radii, turn, noise.
+const GRAVE_AT := Vector2i(211, 365)
+const GRAVE_ISLET_AT := Vector2(212, 366)
+const GRAVE_ISLET_RADII := Vector2(8.5, 5.5)
+const GRAVE_ISLET_TURN := -0.4
+const GRAVE_ISLET_SEED := 5150
+
+## The house B-01759 is taken away and the main hospital B-00789 takes its ground: the new lot
+## and the size of its model (1 = the model's own size).
+const HOSPITAL_HOUSE := Vector2i(159, 233)
+const HOSPITAL_AT := Vector2i(155, 233)
+const HOSPITAL_LOT := Rect2i(155, 233, 7, 5)
+const HOSPITAL_SCALE := 1.4
+## The pier B-01239 goes to the south beach of the islet of the lighthouse club, running south.
+const PIER_AT := Vector2i(124, 289)
+const PIER_LOT := Rect2i(99, 360, 2, 5)
+## A billboard on the prison island, a few cells from the north lighthouse B-01224.
+const PRISON_BILLBOARD := Rect2i(33, 43, 3, 2)
+## The emblem of the U.N. leaves its tower B-00786 for the east wall of the tower B-00821.
+const UN_EMBLEM_ON := Vector2i(167, 160)
 ## Ground cleared of trees for the cars parked outside (MapExtras): east of the cinema, the
 ## bunker front, the two T-55 south of the base, the chassis wreck of the desert.
 const CLEARED := [Rect2i(204, 206, 4, 5), Rect2i(119, 141, 2, 3), Rect2i(104, 147, 5, 3), Rect2i(104, 199, 3, 3)]
@@ -118,7 +139,17 @@ static func apply(data: CityData) -> Dictionary:
 			data.b_model[b] = DISH_MODEL # still a satellite dish
 			data.b_scale[b] = -1.0
 			n["dishes"] += 1
-	_reshape_islet(data)
+	_reshape_islet(data, ISLET_AT, ISLET_RADII, ISLET_TURN, ISLET_SEED,
+			Rect2i(ISLET_LOT, Vector2i(6, 4)).grow(1), 22)
+	# Its sea is taken north of it: the map ends south of it.
+	_reshape_islet(data, GRAVE_ISLET_AT, GRAVE_ISLET_RADII, GRAVE_ISLET_TURN, GRAVE_ISLET_SEED,
+			Rect2i(GRAVE_AT, Vector2i.ONE).grow(1), -22)
+	n["hospital"] = _enlarge_hospital(data)
+	var pier := MapChanges._find(data, "PIER", PIER_AT)
+	if pier >= 0:
+		data.set_building_rect(pier, PIER_LOT)
+		data.b_facing[pier] = 2
+	data.un_emblem_on = MapChanges._find(data, "LANDMARK", UN_EMBLEM_ON)
 	for r: Rect2i in CLEARED:
 		for y in range(r.position.y, r.end.y):
 			for x in range(r.position.x, r.end.x):
@@ -142,6 +173,9 @@ static func apply(data: CityData) -> Dictionary:
 ## What comes after VegasNeons: the houses round the city hall, the street of the hotel, the lane.
 static func apply_late(data: CityData) -> Dictionary:
 	var n := {"city_hall": 0, "streets": 0}
+	_prepare(data, PRISON_BILLBOARD)
+	data.add_building(PRISON_BILLBOARD, Kind.BILLBOARD, 2,
+			CityTypes.hash2(PRISON_BILLBOARD.position.x, PRISON_BILLBOARD.position.y, 26), 0.5)
 	for a in CITY_HALL_FILL:
 		var lot := Rect2i(a[1], Vector2i(2, 2))
 		_prepare(data, lot)
@@ -168,12 +202,30 @@ static func apply_late(data: CityData) -> Dictionary:
 	return n
 
 
-## The western islet gets an irregular coast (bays and capes) instead of its round one: it goes
-## back to sea, then is painted again. A few trees stand away from the lighthouse.
-static func _reshape_islet(data: CityData) -> void:
-	var sea := data.idx(int(ISLET_AT.x), int(ISLET_AT.y) + 22)
-	for y in range(int(ISLET_AT.y) - 14, int(ISLET_AT.y) + 15):
-		for x in range(int(ISLET_AT.x) - 14, int(ISLET_AT.x) + 15):
+static func _enlarge_hospital(data: CityData) -> int:
+	var house := MapChanges._find(data, "HOUSE", HOSPITAL_HOUSE)
+	var hospital := MapChanges._find(data, "MAIN_HOSPITAL", HOSPITAL_AT)
+	if house < 0 or hospital < 0:
+		return 0
+	MapChanges._clear(data, house)
+	data.set_building_rect(hospital, HOSPITAL_LOT)
+	data.b_scale[hospital] = -HOSPITAL_SCALE
+	for y in range(HOSPITAL_LOT.position.y, HOSPITAL_LOT.end.y):
+		for x in range(HOSPITAL_LOT.position.x, HOSPITAL_LOT.end.x):
+			data.zone[data.idx(x, y)] = CityTypes.Zone.CIVIC
+			data.forest[data.idx(x, y)] = 0
+	return 1
+
+
+## A round islet gets an irregular coast (bays and capes): it goes back to sea (the sea
+## `sea_dy` rows from its middle), then is painted again. A few trees stand outside `clear`.
+static func _reshape_islet(data: CityData, at: Vector2, radii: Vector2, turn: float, seed: int,
+		clear: Rect2i, sea_dy: int) -> void:
+	var sea := data.idx(int(at.x), int(at.y) + sea_dy)
+	for y in range(int(at.y) - 14, int(at.y) + 15):
+		for x in range(int(at.x) - 14, int(at.x) + 15):
+			if not data.in_bounds(x, y):
+				continue
 			var i := data.idx(x, y)
 			data.terrain[i] = data.terrain[sea]
 			data.elevation[i] = data.elevation[sea]
@@ -182,15 +234,16 @@ static func _reshape_islet(data: CityData) -> void:
 			data.rocky[i] = 0
 			data.deco[i] = 0
 	var noise := FastNoiseLite.new()
-	noise.seed = 2412
+	noise.seed = seed
 	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 	noise.frequency = 1.0
-	var clear := Rect2i(ISLET_LOT, Vector2i(6, 4)).grow(1)
-	for y in range(int(ISLET_AT.y) - 14, int(ISLET_AT.y) + 15):
-		for x in range(int(ISLET_AT.x) - 14, int(ISLET_AT.x) + 15):
+	for y in range(int(at.y) - 14, int(at.y) + 15):
+		for x in range(int(at.x) - 14, int(at.x) + 15):
+			if not data.in_bounds(x, y):
+				continue
 			var p := Vector2(x, y)
-			var d := (p + Vector2(0.5, 0.5) - ISLET_AT).rotated(-ISLET_TURN)
-			var t := Vector2(d.x / ISLET_RADII.x, d.y / ISLET_RADII.y).length()
+			var d := (p + Vector2(0.5, 0.5) - at).rotated(-turn)
+			var t := Vector2(d.x / radii.x, d.y / radii.y).length()
 			var n := noise.get_noise_2d(p.x * 0.14, p.y * 0.14) * 0.6 + noise.get_noise_2d(p.x * 0.32 + 97.0, p.y * 0.32) * 0.25
 			if clear.has_point(Vector2i(x, y)):
 				n = maxf(n, 0.45)

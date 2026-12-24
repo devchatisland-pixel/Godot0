@@ -125,6 +125,7 @@ static func apply(lib: ModelLibrary) -> void:
 		if id >= 0:
 			_light_facade(lib.meshes[id], WALL_NEON_NIGHT, done, NEON_DAY, true)
 	ClubSigns.build(lib)
+	CityHallSign.build(lib)
 	lib.add_named("lamp_glow_blue", lamp_glow(LAMP_GLOW_BLUE))
 
 

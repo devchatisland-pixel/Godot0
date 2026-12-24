@@ -370,12 +370,12 @@ const SKYLINE_DELETED := [Vector2i(67, 187), Vector2i(67, 183), Vector2i(67, 179
 ## The Windows logo on the east wall of this tower (B-01660).
 const LOGO_TOWER := Vector2i(58, 137)
 ## The roof neon of the tower B-01690 moves to the tower B-01699; the bar neon of B-01696 is the
-## roof sign CLUB PRIVE.
+## roof sign CLUB (bold).
 const ROOF_NEON_FROM := Vector2i(67, 170)
 const ROOF_NEON_TO := Vector2i(67, 207)
 ## The roof of the tower B-01686 is round and would swallow the pacman: it hangs on the east wall.
 const PACMAN_TOWER := Vector2i(67, 144)
-const PRIVE_TOWER := Vector2i(67, 195)
+const CLUB_TOWER := Vector2i(67, 195)
 
 ## The Eiffel tower stands on the office B-00015 (the model of the old map, drawn at an absolute
 ## scale for a 4x6 lot); the ground under it is grass (a park).
@@ -436,9 +436,9 @@ static func _second_wave(data: CityData) -> Dictionary:
 		data.b_more_signs.erase(from)
 		if data.b_sign[to] == 0:
 			data.b_sign_facing[to] = 1
-	var prive := _find(data, "SKYLINE_BLDG", PRIVE_TOWER)
-	if prive >= 0:
-		data.b_sign[prive] = ModelCatalog.Cat.NEON_CLUB_PRIVE
+	var club := _find(data, "SKYLINE_BLDG", CLUB_TOWER)
+	if club >= 0:
+		data.b_sign[club] = ModelCatalog.Cat.NEON_CLUB_BOLD
 	var pac := _find(data, "SKYLINE_BLDG", PACMAN_TOWER)
 	if pac >= 0:
 		data.b_sign[pac] = 0
