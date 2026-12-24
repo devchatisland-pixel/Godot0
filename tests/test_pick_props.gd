@@ -32,6 +32,20 @@ func _init() -> void:
 	picker.setup(cam, data, lib)
 	var nv := picker.add_props(vehicles)
 	var nr := picker.add_props(roadblocks)
+	# The blockade of the Golden Gate: every vehicle and tent (its glows and crews are not pieces).
+	var blockade := BridgeBlockade.new()
+	holder.add_child(blockade)
+	blockade.build(lib, data)
+	var ng := picker.add_props(blockade)
+	var wanted := BridgeBlockade.ARMY.size() + BridgeBlockade.RESCUE.size()
+	print("[Test] clickable: %d of %d pieces of the blockade" % [ng, wanted])
+	if ng != wanted:
+		_fail("a piece of the blockade is missing or not clickable")
+	for c in blockade.get_children():
+		if c.has_meta("pick"):
+			var p: Vector3 = c.transform * c.mesh.get_aabb().get_center()
+			if data.terrain[data.idx(int(p.x), int(p.z))] != CityTypes.Terrain.LAND:
+				_fail("%s of the blockade is not on land" % c.name)
 	var meshes := 0
 	for n in [vehicles, roadblocks]:
 		for c in n.get_children():
