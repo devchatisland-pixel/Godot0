@@ -21,7 +21,7 @@ echo "== Chunk benchmark"
 godot --headless --script res://tests/bench_chunks.gd
 
 echo "== Map changes, model edits, clickable props, urban island strips, empty stripe of column 153"
-for t in test_map_changes test_model_edits test_pick_props test_urban_rows test_column_stripe test_vegas_neons; do
+for t in test_map_changes test_model_edits test_pick_props test_urban_rows test_column_stripe test_vegas_neons test_commercial_fill; do
     godot --headless --script "res://tests/$t.gd"
 done
 

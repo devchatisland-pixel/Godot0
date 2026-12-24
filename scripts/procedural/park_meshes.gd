@@ -3,6 +3,9 @@ extends RefCounted
 ## Small details of the ground: park benches, flowerbeds and a playground, the planks and
 ## lamps of the boardwalk of the red district, and the rocks and dry tufts that blend the
 ## desert into the meadows. Each one is centred on its cell (the playground on a 2x2 square).
+## Also loads the small parks of the commercial zone (tools/make_city_parks.py), under their names.
+
+const CITY_PARKS := "res://FREEMODELS/curated/city_parks.glb"
 
 const WOOD := Color("9a6a42")
 const DARK_WOOD := Color("6e4a2e")
@@ -19,6 +22,18 @@ static func build_all(lib: ModelLibrary) -> void:
 	lib.add_named("boardwalk_lamp", boardwalk_lamp())
 	lib.add_named("rock", rock())
 	lib.add_named("dry_tuft", dry_tuft())
+	for park: String in CommercialFill.models():
+		var mesh := lib.load_node(CITY_PARKS, park)
+		if mesh == null:
+			push_warning("[Parks] could not load " + park)
+			continue
+		lib.add_named(park, mesh)
+
+
+## A small park from far away: its lawn, flat on the ground whatever stands on it.
+static func place_far(xform: Transform3D, box: AABB, color: Color, batch: InstanceBatch) -> void:
+	var at := Vector3(box.get_center().x, 0.0, box.get_center().z)
+	batch.add_box(xform * Transform3D(Basis.from_scale(Vector3(box.size.x, 0.05, box.size.z)), at), color)
 
 
 ## Park bench, seat along X, back towards -Z (the path is on its +Z side).
