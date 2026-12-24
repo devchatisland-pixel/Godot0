@@ -41,6 +41,11 @@ static func place_extras(data: CityData, lib: ModelLibrary, i: int, kind: int,
 	if data.b_neon.has(i):
 		VegasNeons.place(data, lib, i, pid, xform, batch)
 	match kind:
+		Kind.ADDED:
+			if data.b_model.get(i, "") == ClubSigns.MODEL:
+				for part in ClubSigns.PARTS:
+					if lib.named_id(part) >= 0:
+						batch.add(lib.named_id(part), xform)
 		Kind.TELECOM_TOWER, Kind.BT_TOWER:
 			if lib.model_name(pid) == MapChanges.RADIO_TOWER:
 				# A small round light capping the tip of the antenna: red on the radio tower, green on the one
@@ -208,6 +213,8 @@ const SIGNS := {
 	ModelCatalog.Cat.NEON_CLUB_LIVE: {"mount": "roof", "scale": 1.0, "halo": 1.1},
 	ModelCatalog.Cat.NEON_HEART: {"mount": "roof", "scale": 1.0, "halo": 1.1},
 }
+## For a roof sign put on a wall (see `mount` of _place_sign).
+const FACE_DEFAULT := {"fill": 0.9, "height": 0.6}
 ## A wall sign is at most this share of the building's height.
 const FACE_MAX_HEIGHT := 0.5
 
@@ -223,10 +230,11 @@ static func _place_sign(data: CityData, lib: ModelLibrary, i: int, pid: int, xfo
 	if mount != "" and mount != spec["mount"]:
 		spec = spec.duplicate()
 		spec["mount"] = mount
-		if mount == "roof" and int(data.b_sign_facing[i]) == 1:
-			spec["yaw"] = PI * 0.5
+		spec.merge(FACE_DEFAULT)
 	var s: float = spec.get("scale", 1.0)
-	var yaw: float = spec.get("yaw", 0.0)
+	# A roof sign looks the way the signs of the building look (south, or east).
+	var turned: bool = spec["mount"] == "roof" and int(data.b_sign_facing[i]) == 1
+	var yaw: float = spec.get("yaw", PI * 0.5 if turned else 0.0)
 	# The sign stays where it was put when the building is turned afterwards.
 	var anchor := BuildingPlacer.pick_for(data, lib, i, data.b_sign_facing[i])
 	if not anchor.is_empty():

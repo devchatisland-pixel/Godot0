@@ -68,11 +68,12 @@ static func describe(data: CityData, lib: ModelLibrary, i: int) -> Dictionary:
 ## shop, a roadblock piece), in the same format so that the popup shows it too.
 ## `note` says why it stands there; `mi` is the MeshInstance3D that draws it.
 static func for_prop(data: CityData, uid: String, number: int, title: String, kind: String,
-		model: String, category: String, mi: MeshInstance3D, note: String) -> Dictionary:
+		model: String, category: String, mi: MeshInstance3D, note: String,
+		model_front: Vector3 = Vector3.FORWARD) -> Dictionary:
 	var box: AABB = mi.transform * mi.mesh.get_aabb()
 	var c := box.get_center()
-	# The models face -Z: the front is where -Z of the instance points (a yaw and a scale).
-	var nose := -mi.transform.basis.z
+	# Most models face -Z (`model_front`): the front is where it points once turned.
+	var nose := mi.transform.basis * model_front
 	var front := Vector2(nose.x, nose.z).normalized()
 	var facing := 0
 	var best := -2.0

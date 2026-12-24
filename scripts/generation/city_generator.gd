@@ -91,6 +91,7 @@ func generate() -> CityData:
 	# Models placed by hand on the map as it now is: last, so no building number moves.
 	print("[City] placements: ", MapPlacements.apply(data))
 	print("[City] neon buildings of Las Vegas: ", VegasNeons.apply(data))
+	print("[City] late placements: ", MapPlacements.apply_late(data))
 	data.build_chunk_index()
 	_report(1.0, "City ready")
 	var services: Dictionary = core["services"].duplicate()

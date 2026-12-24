@@ -32,6 +32,34 @@ func _count_in(data: CityData, kind: int, area: Rect2i) -> int:
 	return n
 
 
+## The hand placements (MapPlacements), their late part and the deck chairs turned by hand.
+func _check_placements(data: CityData, lib: ModelLibrary) -> void:
+	var at := {}
+	for b in data.building_count():
+		if data.b_kind[b] != Kind.EMPTY:
+			at[data.building_rect(b).position] = b
+	for a in MapPlacements.ADDED:
+		if MapPlacements.ADDED_DELETED.has(a[1]):
+			_check(data.b_model.get(at.get(a[1], -1), "") != a[0], "taken away: %s at %s" % [a[0], a[1]])
+		else:
+			_check(at.has(a[1]) and data.b_facing[at[a[1]]] == a[3], "%s at %s, facing %d" % [a[0], a[1], a[3]])
+	for f in MapPlacements.CITY_HALL_FILL:
+		_check(at.has(f[1]) and data.b_model.get(at[f[1]], "") == f[0] and lib.names.has(f[0]), "%s by the city hall at %s" % [f[0], f[1]])
+	var road := true
+	for run in MapPlacements.HOTEL_STREET:
+		road = road and data.is_road(run[0].x, run[0].y) and data.is_road(run[1].x, run[1].y)
+	_check(road and data.is_road(154, 299), "the street of the hotel reaches the street of column 154")
+	var chairs := 0
+	var gone := 0
+	for p in ScenicProps.plan(data):
+		gone += int(p.has("gone"))
+		for t in ScenicProps.TURNED:
+			if p["file"] == ScenicProps.CHAIR and Vector2(p["at"].x, p["at"].z).distance_to(t[0]) < ScenicProps.HAND_REACH:
+				var looks := Basis(Vector3.UP, p["yaw"]) * Vector3.RIGHT
+				chairs += int(Vector2(looks.x, looks.z).distance_to(t[1]) < 0.01)
+	_check(chairs == ScenicProps.TURNED.size() and gone == 3, "%d deck chairs turned, %d props taken away" % [chairs, gone])
+
+
 func _init() -> void:
 	var cfg := CityConfig.create()
 	cfg.use_threads = false
@@ -88,8 +116,11 @@ func _init() -> void:
 	var from := _at(data, Kind.SKYLINE_BLDG, MapChanges.ROOF_NEON_FROM)
 	var to := _at(data, Kind.SKYLINE_BLDG, MapChanges.ROOF_NEON_TO)
 	_check(from >= 0 and to >= 0 and not data.b_more_signs.has(from) and data.b_more_signs.has(to), "roof neon moved")
+	for s in [[MapChanges.PRIVE_TOWER, "NEON_CLUB_PRIVE"], [Vector2i(67, 203), "NEON_BAR"]]:
+		var tower := _at(data, Kind.SKYLINE_BLDG, s[0])
+		_check(tower >= 0 and data.b_sign[tower] == ModelCatalog.Cat[s[1]], "%s on the tower at %s" % [s[1], s[0]])
 	var pac := _at(data, Kind.SKYLINE_BLDG, MapChanges.PACMAN_TOWER)
-	_check(pac >= 0 and data.b_sign[pac] == ModelCatalog.Cat.NEON_PACMAN, "pacman neon")
+	_check(pac >= 0 and data.b_more_signs.get(pac, []) == [[ModelCatalog.Cat.NEON_PACMAN, "face"]], "pacman neon on the tower at 67,144")
 	var eiffel := _at(data, Kind.CASINO, MapChanges.EIFFEL_AT)
 	_check(eiffel >= 0 and data.b_model.get(eiffel, "") == MapChanges.EIFFEL_MODEL, "Eiffel tower on the office lot")
 	_check(data.zone_at(MapChanges.EIFFEL_AT.x, MapChanges.EIFFEL_AT.y) == CityTypes.Zone.PARK, "grass under the Eiffel tower")
@@ -139,6 +170,8 @@ func _init() -> void:
 		if MapChanges.THIN_KINDS.has(data.b_kind[b]) and Rect2i(160, 192, 64, 72).has_point(p):
 			hot += 1
 	print("     regular lots left in the hot chunks: ", hot)
+
+	_check_placements(data, lib)
 
 	print("TEST %s" % ("FAILED" if _fails > 0 else "PASSED"))
 	quit(1 if _fails > 0 else 0)

@@ -108,7 +108,9 @@ static func apply(lib: ModelLibrary) -> void:
 	# The hand-placed buildings (MapPlacements): their own night map, else a lit facade.
 	for label: String in MapPlacements.PACK_MODELS:
 		var id := lib.named_id(ModelLibrary.ADDED_PREFIX + label)
-		if id >= 0 and label != MapPlacements.DISH_MODEL and not light_own(lib.meshes[id]):
+		if id >= 0 and label == VEGAS_SIGN:
+			_light_vegas_sign(lib.meshes[id])
+		elif id >= 0 and label != MapPlacements.DISH_MODEL and not light_own(lib.meshes[id]):
 			_light_facade(lib.meshes[id], MapPlacements.NIGHT_GLOW, done)
 	# The neons of Las Vegas and their buildings (VegasNeons).
 	for host in VegasNeons.host_names():
@@ -119,6 +121,37 @@ static func apply(lib: ModelLibrary) -> void:
 		var id := lib.named_id(VegasNeons.mesh_name(neon))
 		if id >= 0:
 			_light_facade(lib.meshes[id], WALL_NEON_NIGHT, done, NEON_DAY, true)
+	ClubSigns.build(lib)
+
+
+## The sign WELCOME TO LAS VEGAS: part of the name of each material -> [colour of its light, day,
+## night]. The tubes and bulbs glow in their own colours, the letters stand out on the board.
+const VEGAS_SIGN := "vegas_sign.glb: VegasSign"
+const VEGAS_SIGN_LIGHTS := {
+	"GlowCYAN": [Color(0.0, 0.85, 1.0), 0.3, 1.6], "GlowOrange": [Color(1.0, 0.42, 0.0), 0.3, 1.6],
+	"GlowStarWhite": [Color(1.0, 0.95, 0.8), 0.3, 1.4], "GlowRed": [Color(1.0, 0.05, 0.03), 0.3, 1.6],
+	"GlowWelcomeWhite": [Color(1.0, 0.93, 0.75), 0.2, 1.2], "GlowWELCOME": [Color(1.0, 0.12, 0.03), 0.3, 1.6],
+	"GlowFramePurple": [Color(1.0, 0.1, 0.9), 0.3, 1.7], "GlowFrameOrange": [Color(1.0, 0.75, 0.1), 0.3, 1.6],
+	"lambert20": [Color(1.0, 0.03, 0.02), 0.0, 1.5], "phong1": [Color(0.12, 0.45, 1.0), 0.0, 1.5],
+	"lambert17": [Color(1.0, 0.72, 0.05), 0.0, 0.8], "lambert18": [Color(0.12, 0.1, 1.0), 0.0, 0.45],
+	"lambert19": [Color(1.0, 0.05, 0.02), 0.0, 0.7],
+}
+
+
+static func _light_vegas_sign(mesh: Mesh) -> void:
+	for s in mesh.get_surface_count():
+		var mat := mesh.surface_get_material(s) as BaseMaterial3D
+		if mat == null:
+			continue
+		for part: String in VEGAS_SIGN_LIGHTS:
+			if mat.resource_name.contains(part):
+				var light: Array = VEGAS_SIGN_LIGHTS[part]
+				var m := mat.duplicate() as BaseMaterial3D
+				m.emission_enabled = true
+				m.emission = light[0]
+				SignAtlas.register_night(m, light[1], light[2])
+				mesh.surface_set_material(s, m)
+				break
 
 
 ## Billboards: only the flat poster panel lights up at night, lit by its own picture (a blank

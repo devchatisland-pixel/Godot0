@@ -23,7 +23,8 @@ as it is (a backup); only the lists the game reads (.models.json) point to the d
                                              roof, or its own word turned into SHOP); the game puts each
                                              copy in front of its original (python tools/make_night_variants.py shops)
   vehicles/.../police_us_cruiser_night.glb   the red and the blue lens of the light bar glow
-  vehicles/.../police_jp_black_night.glb     the red roof beacon glows
+  FREEMODELS/curated/hotel_orange_night.glb  hotel_orange of hotel_low.glb; the word HOTEL glows red
+  vehicles/.../police_jp_black_night.glb     the red roof beacon, the tail lights and the headlights glow
 
 The night map does not use the texture coordinates of the model (several faces of these models
 share the same texels, so a light painted there would show in the wrong places too). It has its
@@ -593,6 +594,18 @@ def hotel_small_letters(tri):
     return islands_in(tri, (-0.8, 3.2, -0.8), (-0.7, 3.6, 0.8), 5)
 
 
+def hotel_orange_letters(tri):
+    # The five letters of HOTEL standing on the front edge of the roof (z 0.56 to 0.61).
+    return islands_in(tri, (-0.5, 2.4, 0.55), (0.6, 2.75, 0.62), 5)
+
+
+def hotel_orange():
+    lit_sign('hotel_low', 'hotel_orange', 'HOTEL_LOW', hotel_orange_letters, CINEMA_RED, 0.2, 0.6, FACADE / OWN_NIGHT,
+             'the word HOTEL')
+    # Drawn by MapPlacements only: no list, so that no pool picks it.
+    os.remove(os.path.join(CUR, 'hotel_orange_night.models.json'))
+
+
 def hotel_stars_stars(tri):
     # The five yellow stars under the word HOTEL, at the top of the front (z 0.95 to 0.99).
     return islands_in(tri, (-0.95, 3.5, 0.94), (0.95, 3.82, 1.0), 5)
@@ -675,6 +688,7 @@ def signs():
              'the word HOTEL')
     lit_sign('hotels', 'hotel_stars', 'HOTEL_LOW', hotel_stars_stars, STAR_YELLOW, 0.2, 0.5, FACADE / OWN_NIGHT,
              'the stars')
+    hotel_orange()
     police()
     hospital()
     lit_sign('public_main', 'city_hall', 'CITY_HALL_MAIN', city_hall_letters, CITY_HALL_CORAL, 0.04, 0.3,
@@ -1168,9 +1182,27 @@ def cruiser_bar(tri):
     return red_blue(tri, isl == max(np.unique(isl), key=score))
 
 
-def jp_beacon(tri):
-    # The red beacon is its own part, "Cube", on the roof (the seventh mesh).
-    return red_blue(tri, tri.mesh == 6)
+def police_jp():
+    # The black car is nearly all black: a wide red glow painted its whole roof and sides. Only its
+    # lamps shine: the red beacon (with a small pool of light on the roof under it), the red tail
+    # lights and the warm headlights, picked by the colour of the texture. The body stays dark.
+    g = GLB(os.path.join(VEH, 'police_jp_black.glb'))
+    tri = Triangles(g)
+    col = to_srgb(tri.colours())
+    z = tri.pos.mean(1)[:, 2]
+    body = tri.mesh == 0
+    tail = body & (z > 1.8) & (col[:, 0] > 0.5) & (col[:, 1] < 0.25)
+    head = body & (z < -1.7) & (col.min(1) > 0.7)
+    beacon = tri.mesh == 6
+    print('  police_jp_black: %d beacon, %d tail light and %d headlight triangles' % (beacon.sum(), tail.sum(), head.sum()))
+    assert beacon.any() and tail.any() and head.any()
+    lamps = [(beacon, (1.0, 0.06, 0.04), {'reach': 0.13, 'strength': 0.9}),
+             (tail, (1.0, 0.05, 0.03), {'reach': 0.05, 'strength': 0.2}),
+             (head, (1.0, 0.93, 0.75), {'reach': 0.05, 'strength': 0.2})]
+    uv2, img = night_map(tri, lamps, reach=0.1, strength=0.3, plain=True)
+    write_night(g, tri, uv2, img, 'police_jp_black_lamps')
+    g.j['nodes'][g.root()]['name'] = 'police_jp_black_night'
+    g.save(os.path.join(VEH, 'police_jp_black_night.glb'))
 
 
 def ambulance_bar(tri):
@@ -1191,6 +1223,12 @@ if __name__ == '__main__':
     import sys
     if sys.argv[1:] == ['signs']:
         signs()
+        sys.exit()
+    if sys.argv[1:] == ['hotel_orange']:
+        hotel_orange()
+        sys.exit()
+    if sys.argv[1:] == ['police_jp']:
+        police_jp()
         sys.exit()
     if sys.argv[1:] == ['hospital']:
         hospital()
@@ -1215,7 +1253,7 @@ if __name__ == '__main__':
     night_shops()
     stadium()
     vehicle(VEH, 'police_us_cruiser', cruiser_bar)
-    vehicle(VEH, 'police_jp_black', jp_beacon)
+    police_jp()
     vehicle(VEH, 'p54_11_ambulance', ambulance_bar, reach=0.7)
     # The forest fire truck is a curated model, two cells long.
     vehicle(CUR, 'truck_ccf', ccf_beacons, reach=0.16, manifest=('truck_ccf', 'TRUCK_CCF'))

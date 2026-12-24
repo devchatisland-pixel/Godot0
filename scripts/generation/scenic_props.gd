@@ -31,6 +31,21 @@ const BILLBOARD_WIDTH := 4.5
 const BALL_LEN := 0.16
 const CHAIR_LEN := 0.45
 
+## Turned by hand once everything is placed: [spot of the chair, the way the sitter looks].
+const TURNED := [
+	[Vector2(130.70, 84.14), Vector2(0, -1)], [Vector2(130.16, 84.28), Vector2(0, -1)],  # P-000, P-001
+	[Vector2(102.32, 116.71), Vector2(0, -1)], [Vector2(102.68, 116.29), Vector2(-1, 0)], # P-004, P-005
+	[Vector2(300.70, 128.99), Vector2(0, 1)], [Vector2(300.50, 129.50), Vector2(1, 0)],  # P-013, P-014
+	[Vector2(300.30, 130.01), Vector2(0, -1)],                                         # P-015
+	[Vector2(149.96, 63.61), Vector2(0, -1)], [Vector2(150.50, 63.50), Vector2(0, -1)],  # P-017, P-018
+	[Vector2(151.04, 63.39), Vector2(0, -1)],                                          # P-019
+	[Vector2(97.68, 244.02), Vector2(-1, 0)], [Vector2(97.50, 243.50), Vector2(-1, 0)],  # P-021, P-022
+	[Vector2(97.32, 242.98), Vector2(-1, 0)],                                          # P-023
+]
+## The set of the beach taken away (P-010 to P-012): listed as "gone", so no number moves.
+const DELETED_SET := Rect2(225, 55, 1, 1)
+const HAND_REACH := 0.1
+
 ## Lonely beaches: how many get chairs and a ball, how far they keep from each other, from
 ## the lighthouses, and from any building, road or other prop (cells).
 const LONELY_SETS := 6
@@ -63,7 +78,27 @@ static func plan(data: CityData) -> Array[Dictionary]:
 	s._lone_chair()
 	s._lonely_beaches()
 	s._park_billboard()
+	s._by_hand()
 	return s.out
+
+
+## Yaw of a deck chair whose sitter looks along `dir` (x, z): the model looks along its +X.
+static func chair_yaw(dir: Vector2) -> float:
+	return atan2(-dir.y, dir.x)
+
+
+func _by_hand() -> void:
+	for t in TURNED:
+		var found := false
+		for p in out:
+			if p["file"] == CHAIR and Vector2(p["at"].x, p["at"].z).distance_to(t[0]) < HAND_REACH:
+				p["yaw"] = chair_yaw(t[1])
+				found = true
+		if not found:
+			push_warning("[Props] no deck chair at %s to turn" % t[0])
+	for p in out:
+		if DELETED_SET.has_point(Vector2(p["at"].x, p["at"].z)):
+			p["gone"] = true
 
 
 # --- Beach ---------------------------------------------------------------------------------------
@@ -80,7 +115,7 @@ func _beach_set() -> void:
 	var p := Vector3(c.x + 0.5, 0, c.y + 0.5)
 	var sea := _to_sea(c)
 	var side := Vector3(-sea.z, 0, sea.x)
-	var face := atan2(sea.x, sea.z)
+	var face := chair_yaw(Vector2(sea.x, sea.z))
 	_add(CHAIR, "Deck chair", p + side * 0.28 + sea * 0.3, face, CHAIR_LEN)
 	_add(CHAIR, "Deck chair", p - side * 0.28 + sea * 0.3, face, CHAIR_LEN)
 	_add(BALL, "Beach ball", p + sea * 0.7 + side * 0.45, 0.0, BALL_LEN)
@@ -96,7 +131,7 @@ func _lone_chair() -> void:
 		push_warning("[Props] no other beach near %s" % LONE_CHAIR_NEAR)
 		return
 	var sea := _to_sea(c)
-	_add(CHAIR, "Deck chair", Vector3(c.x + 0.5, 0, c.y + 0.5), atan2(sea.x, sea.z), CHAIR_LEN)
+	_add(CHAIR, "Deck chair", Vector3(c.x + 0.5, 0, c.y + 0.5), chair_yaw(Vector2(sea.x, sea.z)), CHAIR_LEN)
 
 
 ## Free sand cell (with free sand all round it) nearest to `at` within `reach`, whose zone is not
@@ -173,7 +208,7 @@ func _lonely_beaches() -> void:
 		var p := Vector3(c.x + 0.5, 0, c.y + 0.5)
 		var sea := _to_sea(c)
 		var side := Vector3(-sea.z, 0, sea.x)
-		var face := atan2(sea.x, sea.z)
+		var face := chair_yaw(Vector2(sea.x, sea.z))
 		var chairs := 2 + (CityTypes.hash2(c.x, c.y, 89) & 1)
 		for k in chairs:
 			_add(CHAIR, "Deck chair", p + side * (float(k) - float(chairs - 1) * 0.5) * 0.55, face, CHAIR_LEN)

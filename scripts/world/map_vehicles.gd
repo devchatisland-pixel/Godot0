@@ -113,6 +113,9 @@ func build(data: CityData, lib: ModelLibrary) -> void:
 func _build_props(data: CityData, lib: ModelLibrary) -> void:
 	var n := 0
 	for p in ScenicProps.plan(data):
+		if p.has("gone"):
+			n += 1 # its number stays free
+			continue
 		var id := lib.load_named("prop:" + String(p["file"]).get_file(), p["file"])
 		if id < 0:
 			continue
@@ -133,6 +136,7 @@ func _build_props(data: CityData, lib: ModelLibrary) -> void:
 		mi.set_meta("pick", {
 			"uid": "P-%03d" % n, "number": n, "title": p["title"], "kind": "PROP",
 			"model": String(p["file"]).get_file(), "category": "Prop", "note": "",
+			"front": Vector3.RIGHT if p["file"] == ScenicProps.CHAIR else Vector3.FORWARD,
 		})
 		n += 1
 	print("[Props] %d props placed" % n)
