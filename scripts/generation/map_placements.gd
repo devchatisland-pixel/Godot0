@@ -23,7 +23,7 @@ const PACK_MODELS := {
 	"hotels.glb: hotel_tower": ["hotels", "hotel_tower"],
 	"hungry.glb: burger_king": ["hungry", "burger_king"],
 	"lighthouse_club.glb: lighthouse_club": ["lighthouse_club", "lighthouse_club"],
-	"hotel_low.glb: hotel_orange": ["hotel_low", "hotel_orange"],
+	"hotel_orange_night.glb: hotel_orange": ["hotel_orange_night", "hotel_orange"],
 	"port_towers.glb: tower_silo": ["port_towers", "tower_silo"],
 }
 ## Catalog vehicles placed here (drawn although every other vehicle is off the map).
@@ -40,18 +40,18 @@ const ADDED := [
 	["fog_market.glb: fog_market", Vector2i(257, 274), Vector2i(2, 5), 2, 0.0],     # by B-01164
 	["port_towers.glb: tower_silo", Vector2i(253, 276), Vector2i(1, 1), 2, 2.5],    # by B-01164
 	["p54_18_tanker_fuel", Vector2i(143, 270), Vector2i(1, 2), 2, 0.0],             # by B-01796
-	["police_hq_night.glb: police_hq", Vector2i(143, 185), Vector2i(4, 3), 3, 1.5], # by B-00076
+	["police_hq_night.glb: police_hq", Vector2i(143, 185), Vector2i(4, 3), 1, 1.5], # by B-00076
 	["lighthouse_club.glb: lighthouse_club", ISLET_LOT, Vector2i(6, 4), 2, 0.0],    # western islet
 	["truck_ccf_night.glb: truck_ccf", Vector2i(273, 129), Vector2i(1, 2), 2, 0.75],# by B-01209
-	["bank_minimalist_night.glb: bank_minimalist", Vector2i(128, 172), Vector2i(3, 3), 3, 0.0], # Las Vegas
-	["bank_minimalist_night.glb: bank_minimalist", Vector2i(138, 172), Vector2i(3, 3), 3, 0.0], # Las Vegas
+	["bank_minimalist_night.glb: bank_minimalist", Vector2i(128, 172), Vector2i(3, 3), 1, 0.0], # Las Vegas
+	["bank_minimalist_night.glb: bank_minimalist", Vector2i(138, 172), Vector2i(3, 3), 1, 0.0], # Las Vegas
 	["hotels.glb: hotel_tower", Vector2i(127, 178), Vector2i(3, 3), 3, 0.0],        # Las Vegas
-	["gas_station_night.glb: m11", Vector2i(117, 167), Vector2i(2, 2), 0, 0.0],     # Las Vegas highway
+	["gas_station_night.glb: m11", Vector2i(117, 162), Vector2i(2, 2), 2, 0.0],     # north side of the Las Vegas highway
 	["hungry.glb: burger_king", Vector2i(192, 306), Vector2i(4, 4), 2, 0.0],        # by B-01053
 	["business.glb: burger", Vector2i(196, 306), Vector2i(2, 2), 2, 0.0],           # by B-01053
 	["hungry.glb: burger_king", Vector2i(211, 145), Vector2i(4, 4), 3, 0.0],        # by B-00553
 	["public_main.glb: gas_station", Vector2i(206, 235), Vector2i(4, 3), 3, 0.0],   # by B-02283
-	["hotel_low.glb: hotel_orange", Vector2i(145, 293), Vector2i(3, 3), 2, 0.0],    # by B-00892
+	["hotel_orange_night.glb: hotel_orange", Vector2i(145, 293), Vector2i(3, 3), 2, 0.0],    # by B-00892
 ]
 
 ## The western palm islet, reshaped: its centre, radii and the turn of its long side.
@@ -60,13 +60,36 @@ const ISLET_RADII := Vector2(9.5, 6.5)
 const ISLET_TURN := 0.5
 const ISLET_LOT := Vector2i(96, 353)
 ## Ground cleared of trees for the cars parked outside (MapExtras): east of the cinema, the
-## bunker front, the two T-55 south of the base.
-const CLEARED := [Rect2i(204, 206, 4, 5), Rect2i(119, 141, 2, 3), Rect2i(104, 147, 5, 3)]
+## bunker front, the two T-55 south of the base, the chassis wreck of the desert.
+const CLEARED := [Rect2i(204, 206, 4, 5), Rect2i(119, 141, 2, 3), Rect2i(104, 147, 5, 3), Rect2i(104, 199, 3, 3)]
+
+## Added buildings taken away again: their number stays, as a cleared lot (B-02589, the burger).
+const ADDED_DELETED := [Vector2i(196, 306)]
+
+## Added after the neons of Las Vegas (VegasNeons), so that every number given before stays:
+## commercial buildings round the city hall, as the blocks beside it: [model, top-left cell, facing],
+## each on a lot of 2x2.
+const CITY_HALL_FILL := [
+	["building-a.glb", Vector2i(167, 182), 3], ["building-type-p.glb", Vector2i(169, 182), 0],
+	["building-e.glb", Vector2i(167, 184), 3], ["building-type-q.glb", Vector2i(169, 184), 2],
+	["building-j.glb", Vector2i(167, 187), 3], ["building-b.glb", Vector2i(169, 187), 0],
+	["building-type-p.glb", Vector2i(172, 187), 1], ["building-j.glb", Vector2i(172, 189), 1],
+	["building-type-q.glb", Vector2i(170, 192), 2], ["building-a.glb", Vector2i(172, 191), 1],
+]
+## The lane from the street of column 166 to the houses behind the city hall.
+const CITY_HALL_LANE := [[Vector2i(167, 186), Vector2i(170, 186)]]
+## The street of the hotel B-02592: along its front (south), then down and east to the street of
+## column 154. [from, to] of each straight run.
+const HOTEL_STREET := [
+	[Vector2i(144, 296), Vector2i(147, 296)], [Vector2i(147, 296), Vector2i(147, 299)],
+	[Vector2i(147, 299), Vector2i(153, 299)],
+]
 
 ## B-01143 is taken away.
 const DELETED := [["OUTPOST", Vector2i(102, 158)]]
-## B-01144 moves to the middle of the green ground east of the bunker: [kind, from, to].
-const MOVED := [["OUTPOST", Vector2i(96, 149), Vector2i(136, 140)]]
+## B-01144 moves to the middle of the big forest north of the bunker, 20 cells from any road,
+## building or shore: [kind, from, to].
+const MOVED := [["OUTPOST", Vector2i(96, 149), Vector2i(128, 115)]]
 ## The three satellite dishes B-01129 to B-01131 are drawn as the realistic dish.
 const DISHES := [Vector2i(32, 93), Vector2i(36, 91), Vector2i(36, 88)]
 const DISH_MODEL := "dish_real2.glb: dish_real2"
@@ -109,7 +132,39 @@ static func apply(data: CityData) -> Dictionary:
 		if VEHICLES.has(a[0]):
 			scale = VehicleSites.CELLS_PER_METRE * VehicleSites.size_factor(a[0])
 		data.b_scale[b] = -scale if scale > 0.0 else 1.0
+		if ADDED_DELETED.has(lot.position):
+			MapChanges._clear(data, b)
+			continue
 		n["added"] += 1
+	return n
+
+
+## What comes after VegasNeons: the houses round the city hall, the street of the hotel, the lane.
+static func apply_late(data: CityData) -> Dictionary:
+	var n := {"city_hall": 0, "streets": 0}
+	for a in CITY_HALL_FILL:
+		var lot := Rect2i(a[1], Vector2i(2, 2))
+		_prepare(data, lot)
+		var b := data.add_building(lot, Kind.SHOP, a[2], CityTypes.hash2(lot.position.x, lot.position.y, 25), 0.5)
+		data.b_model[b] = a[0]
+		for y in range(lot.position.y, lot.end.y):
+			for x in range(lot.position.x, lot.end.x):
+				data.zone[data.idx(x, y)] = CityTypes.Zone.COMMERCIAL
+		n["city_hall"] += 1
+	for run in HOTEL_STREET + CITY_HALL_LANE:
+		var c: Vector2i = run[0]
+		var step: Vector2i = (run[1] - c).sign()
+		while true:
+			var i := data.idx(c.x, c.y)
+			if data.road[i] == 0:
+				data.road[i] = CityTypes.ROAD_STREET
+				data.forest[i] = 0
+				data.rocky[i] = 0
+				data.deco[i] = 0
+				n["streets"] += 1
+			if c == run[1]:
+				break
+			c += step
 	return n
 
 

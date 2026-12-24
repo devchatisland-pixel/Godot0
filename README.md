@@ -422,6 +422,11 @@ as `Kind.EMPTY`, so no number ever moves. Each entry also names the kind and the
 generation changes and the numbers move, the entry is skipped with a warning instead of touching
 another building. The test `tests/test_urban_island.gd` checks that all entries were applied.
 
+The latest hand placements are in `scripts/generation/map_placements.gd` (buildings, and `apply_late` for what is
+numbered after the Las Vegas neons), `scripts/world/map_extras.gd` (vehicles, `LATE_VEHICLES` for new ones) and
+`scripts/generation/scenic_props.gd` (`TURNED`, `DELETED_SET` for the deck chairs). The numbers `B-`, `X-` and `P-`
+never move: new things are added last, deleted ones leave a gap.
+
 ## Selecting buildings
 
 Click or tap (without dragging) any building: it glows, a frame and a wave appear on the

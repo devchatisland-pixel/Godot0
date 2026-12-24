@@ -9,17 +9,18 @@ const CURATED := "res://FREEMODELS/curated/%s.glb"
 const BOAT_DRAUGHT := 0.05
 const CARRIER_DRAUGHT := 0.4
 
-## Catalog vehicles: [id, cell position, heading (the way the nose looks), title].
+## Catalog vehicles: [id, cell position, heading (the way the nose looks), title, share of the size
+## the catalog vehicles are drawn at (1 when left out)].
 const VEHICLES := [
 	# Two cruisers across the west highway, beside its barriers.
 	["police_us_cruiser", Vector2(102.6, 164.9), Vector2(0, 1), "Police car (roadblock)"],
 	["police_us_cruiser", Vector2(102.6, 166.2), Vector2(0, -1), "Police car (roadblock)"],
 	["police_jp_black", Vector2(119.8, 142.5), Vector2(1, 0), ""],          # in front of the bunker
-	["p54_43_tractor_vintage_trailer", Vector2(276.5, 233.0), Vector2(1, 0), ""],
+	["p54_43_tractor_vintage_trailer", Vector2(276.5, 233.0), Vector2(0, 1), ""],
 	["p54_21_harvester_olive", Vector2(272.5, 268.0), Vector2(1, 0), ""],
 	["p54_26_pickup_40s_red", Vector2(277.0, 245.7), Vector2(1, 0), ""],
-	["p54_46_helicopter_military", Vector2(110.7, 141.0), Vector2(1, 0), ""],
-	["school_bus", Vector2(238.5, 203.2), Vector2(1, 0), ""],          # parking lot south of the school
+	["p54_46_helicopter_military", Vector2(110.7, 141.0), Vector2(1, 0), "", 0.45],
+	["school_bus", Vector2(238.5, 203.2), Vector2(1, 0), "", 0.62],          # parking lot south of the school
 	# Parked east of the cinema.
 	["m8_sedan_mustard", Vector2(204.9, 207.2), Vector2(1, 0), ""],
 	["m8_pickup_olive", Vector2(204.9, 207.9), Vector2(1, 0), ""],
@@ -40,25 +41,36 @@ const MODELS := [
 	["boat_simple", "boat_simple", Vector2(330.0, 52.0), Vector2(-1, 0), -BOAT_DRAUGHT, 1.0, "Boat"],
 	["boat_fishing", "boat_fishing", Vector2(92.0, 332.0), Vector2(1, 0), -BOAT_DRAUGHT, 1.0, "Fishing boat"],
 	["boat_fishing", "boat_fishing", Vector2(292.0, 26.0), Vector2(0, 1), -BOAT_DRAUGHT, 1.0, "Fishing boat"],
-	["carrier", "carrier", Vector2(318.0, 231.0), Vector2(1, 0), -CARRIER_DRAUGHT, 1.0, "Aircraft carrier"],
+	["carrier", "carrier", Vector2(325.0, 222.0), Vector2(1, 0), -CARRIER_DRAUGHT, 1.0, "Aircraft carrier"],
 	# Three F-14 in a V over the sea north of the main island, near the prison.
 	["jet_f14", "jet_f14", Vector2(80.0, 30.0), Vector2(1, 0), 7.0, 2.0, "F-14 Tomcat"],
 	["jet_f14", "jet_f14", Vector2(76.8, 26.8), Vector2(1, 0), 7.0, 2.0, "F-14 Tomcat"],
 	["jet_f14", "jet_f14", Vector2(76.8, 33.2), Vector2(1, 0), 7.0, 2.0, "F-14 Tomcat"],
 	# Two F-111 parked on the secret base (their nose is -Z, hence the heading turned round).
-	["jet_f111", "jet_f111", Vector2(108.0, 141.2), Vector2(0, 1), 0.02, 1.3, "F-111 Aardvark"],
-	["jet_f111", "jet_f111", Vector2(108.0, 143.4), Vector2(0, 1), 0.02, 1.3, "F-111 Aardvark"],
+	["jet_f111", "jet_f111", Vector2(108.0, 141.2), Vector2(0, 1), 0.02, 0.8, "F-111 Aardvark"],
+	["jet_f111", "jet_f111", Vector2(108.0, 143.4), Vector2(0, 1), 0.02, 0.8, "F-111 Aardvark"],
 	["army_apc", "apc_ee11_aa", Vector2(202.5, 322.5), Vector2(1, 0), 0.0, 1.0, "Armoured car"],
-	["army_tanks", "tank_t55", Vector2(105.5, 148.6), Vector2(0, 1), 0.0, 1.0, "T-55 tank"],
-	["army_tanks", "tank_t55", Vector2(107.0, 148.6), Vector2(0, 1), 0.0, 1.0, "T-55 tank"],
+	["army_tanks", "tank_t55", Vector2(105.5, 148.6), Vector2(0, -1), 0.0, 1.0, "T-55 tank"],
+	["army_tanks", "tank_t55", Vector2(107.0, 148.6), Vector2(0, -1), 0.0, 1.0, "T-55 tank"],
 	["balloon", "balloon", Vector2(258.0, 143.0), Vector2(0, 1), 7.0, 1.0, "Hot air balloon"],
 ]
+
+## Added after the others, so that no number moves (same columns as VEHICLES).
+const LATE_VEHICLES := [
+	# South side of the roadblock before the Golden Gate, its nose to the bridge.
+	["humvee_grey", Vector2(303.4, 193.6), Vector2(1, 0), ""],
+	# Alone in the emptiest part of the desert, in the middle of its clearing (MapPlacements.CLEARED).
+	["p54_12_wreck_chassis", Vector2(105.5, 200.5), Vector2(0, 1), ""],
+]
+const AMBULANCE := "p54_11_ambulance"
+## From the front of a hospital lot to the middle of its ambulance (cells).
+const AMBULANCE_GAP := 0.35
 
 
 func build(lib: ModelLibrary, data: CityData) -> void:
 	var n := 0
 	for v in VEHICLES:
-		n += _vehicle(lib, v[0], v[1], v[2], v[3], 0.0, n)
+		n += _vehicle(lib, v[0], v[1], v[2], v[3], 0.0, n, v[4] if v.size() > 4 else 1.0)
 	for b in data.building_count():
 		if data.b_kind[b] == CityTypes.Kind.DRIVE_IN:
 			n += _drive_in(lib, data.building_rect(b), n)
@@ -74,14 +86,28 @@ func build(lib: ModelLibrary, data: CityData) -> void:
 			NightWindows.light_own(mesh)
 		_put(lib.meshes[id], m[2], m[3], m[4], m[5], m[6], "%s.glb: %s" % [m[0], m[1]], n)
 		n += 1
+	for v in LATE_VEHICLES:
+		n += _vehicle(lib, v[0], v[1], v[2], v[3], 0.0, n)
+	for b in data.building_count():
+		if data.b_kind[b] == CityTypes.Kind.MAIN_HOSPITAL or data.b_kind[b] == CityTypes.Kind.HOSPITAL:
+			n += _ambulance(lib, data, b, n)
 	print("[Extras] %d placed" % n)
 
 
-func _vehicle(lib: ModelLibrary, id: String, at: Vector2, heading: Vector2, title: String, lift: float, n: int) -> int:
+## An ambulance in front of hospital `b`, along the street its front looks at.
+func _ambulance(lib: ModelLibrary, data: CityData, b: int, n: int) -> int:
+	var r := data.building_rect(b)
+	var o := Vector2(CityTypes.FACING_OFFSETS[data.b_facing[b]])
+	var at := Vector2(r.position) + Vector2(r.size) * 0.5 + o * (Vector2(r.size) * 0.5 + Vector2.ONE * AMBULANCE_GAP)
+	return _vehicle(lib, AMBULANCE, at, Vector2(absf(o.y), absf(o.x)), "", 0.0, n)
+
+
+func _vehicle(lib: ModelLibrary, id: String, at: Vector2, heading: Vector2, title: String, lift: float, n: int,
+		size: float = 1.0) -> int:
 	var mid := MapVehicles.mesh_id(lib, id)
 	if mid < 0:
 		return 0
-	var s: float = VehicleSites.CELLS_PER_METRE * MapVehicles.POLICE_SCALE.get(id, 1.0) * VehicleSites.size_factor(id)
+	var s: float = VehicleSites.CELLS_PER_METRE * MapVehicles.POLICE_SCALE.get(id, 1.0) * VehicleSites.size_factor(id) * size
 	# The catalog vehicles face -Z.
 	_put(lib.meshes[mid], at, -heading, lift, s, title if title != "" else String(MapVehicles.entry(id).get("name", id)), id, n)
 	return 1
