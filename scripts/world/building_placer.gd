@@ -73,6 +73,7 @@ const SEED_VARIANTS: Array[int] = [Kind.MUSEUM]
 const FIXED_SIZE: Array[int] = [
 	Kind.LIGHTHOUSE, Kind.TELECOM_TOWER, Kind.SAT_DISH, Kind.MESA, Kind.POND,
 	Kind.FOUNTAIN, Kind.CRANE, Kind.MOUNTAIN, Kind.OIL_PUMP, Kind.STALL, Kind.GRAVE, Kind.BT_TOWER,
+	Kind.DRIVE_IN,
 ]
 ## Extra size of some fixed props (the radio tower is twice as big, mountains tower over the forest).
 const KIND_SCALE := {Kind.TELECOM_TOWER: 2.0, Kind.MOUNTAIN: 1.5, Kind.GRAVE: 1.6, Kind.LIGHTHOUSE: 1.65,
@@ -134,6 +135,9 @@ static func place(data: CityData, lib: ModelLibrary, i: int, batch: InstanceBatc
 	if pick.is_empty() or lib.is_removed(pick["id"]):
 		return # no model, or taken off the map (ModelEdits)
 	var xform: Transform3D = pick["xform"]
+	if far and kind == Kind.DRIVE_IN:
+		DriveInMeshes.place_far(xform, batch)
+		return
 	if far:
 		var box := xform * lib.bounds[pick["id"]]
 		var t := Transform3D(Basis.from_scale(box.size), box.get_center() - Vector3(0, box.size.y * 0.5, 0))
