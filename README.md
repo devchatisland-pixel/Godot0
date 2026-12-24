@@ -407,6 +407,10 @@ The sea around each boat must be free, and the corridors of both bridges are kep
   container stacks round the cranes of the port and on the BT tower islet (with a crane), two more post offices
   (poor and red districts: the closest lot becomes one), the UFO and two tanks at the secret base, and more
   Kenney commercial buildings in Las Vegas.
+* **Buildings of Las Vegas** (`tools/make_vegas_buildings.py`, its parts in `tools/vegas_parts.py`): the 8 casinos,
+  clubs and bars and the 15 buildings that carry the neons (five styles, three looks each) are drawn like the
+  Kenney kits: storeys marked by ledges, framed windows on every side, shop fronts, awnings and canopies, thick
+  parapets round a roof with its skylights, terraces, pools and air conditioning. Run the script to rebuild the packs.
 * **Fences** (`amenities_planner.gd`, `deco` layer): round the secret base (two gates, a tank outside each) and
   round the facility of the BT tower islet.
 * **Highway asphalt** (`highway_surface.gd`): a 75 KB texture (lanes, double yellow line) laid over the

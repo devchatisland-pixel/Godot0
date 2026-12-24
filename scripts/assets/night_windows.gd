@@ -105,10 +105,14 @@ static func apply(lib: ModelLibrary) -> void:
 	for cat in NEON_PACKS:
 		for id in lib.ids(cat):
 			_light_facade(lib.meshes[id], NEON_NIGHT, done, NEON_DAY, true)
+	var paint := StandardMaterial3D.new() # every unlit colour of the buildings of Las Vegas
+	paint.vertex_color_use_as_albedo = true
+	paint.vertex_color_is_srgb = true
+	paint.roughness = 0.85
 	for cat in VEGAS_PACKS:
 		for id in lib.ids(cat):
 			_light_glowing(lib.meshes[id], done)
-			lib.add_named("neon_halo_%d" % cat, _halo(lib.meshes[id]))
+			lib.meshes[id] = _merge_unlit(lib.meshes[id], paint)
 	for cat in LOGO_PACKS:
 		for id in lib.ids(cat):
 			_light_facade(lib.meshes[id], LOGO_NIGHT, done, LOGO_DAY)
@@ -137,6 +141,7 @@ static func apply(lib: ModelLibrary) -> void:
 		var id := lib.named_id(ModelLibrary.ADDED_PREFIX + VegasNeons.label(host))
 		if id >= 0:
 			_light_glowing(lib.meshes[id], done)
+			lib.meshes[id] = _merge_unlit(lib.meshes[id], paint)
 	for neon: String in VegasNeons.WALL:
 		var id := lib.named_id(VegasNeons.mesh_name(neon))
 		if id >= 0:
@@ -305,6 +310,42 @@ static func _light_glowing(mesh: Mesh, done: Dictionary) -> void:
 			done[mat] = m
 			done[m] = m
 		mesh.surface_set_material(s, done[mat])
+
+
+## The same mesh with its unlit plain colours in one surface, as vertex colours drawn with `paint`:
+## one draw call for the walls, ledges and roof units of a detailed building instead of a dozen.
+## The surfaces that glow keep their own materials.
+static func _merge_unlit(mesh: Mesh, paint: Material) -> ArrayMesh:
+	var out := ArrayMesh.new()
+	var points := PackedVector3Array()
+	var normals := PackedVector3Array()
+	var colors := PackedColorArray()
+	var indices := PackedInt32Array()
+	for s in mesh.get_surface_count():
+		var mat := mesh.surface_get_material(s) as BaseMaterial3D
+		var arrays := mesh.surface_get_arrays(s)
+		if mat == null or mat.emission_enabled or mat.albedo_texture != null:
+			out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+			out.surface_set_material(out.get_surface_count() - 1, mat)
+			continue
+		var from := points.size()
+		points.append_array(arrays[Mesh.ARRAY_VERTEX])
+		normals.append_array(arrays[Mesh.ARRAY_NORMAL])
+		colors.resize(points.size())
+		for k in range(from, points.size()):
+			colors[k] = mat.albedo_color
+		for k: int in arrays[Mesh.ARRAY_INDEX]:
+			indices.append(from + k)
+	if not points.is_empty():
+		var all := []
+		all.resize(Mesh.ARRAY_MAX)
+		all[Mesh.ARRAY_VERTEX] = points
+		all[Mesh.ARRAY_NORMAL] = normals
+		all[Mesh.ARRAY_COLOR] = colors
+		all[Mesh.ARRAY_INDEX] = indices
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, all)
+		out.surface_set_material(out.get_surface_count() - 1, paint)
+	return out
 
 
 ## A copy of a neon sign that only adds light (additive, invisible by day): drawn a bit
