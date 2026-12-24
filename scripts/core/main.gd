@@ -142,6 +142,10 @@ func _start_city() -> void:
 	extras.name = "Extras"
 	add_child(extras)
 	extras.build(library, data)
+	var blockade := BridgeBlockade.new()
+	blockade.name = "BridgeBlockade"
+	add_child(blockade)
+	blockade.build(library, data)
 
 	var fences := MapFences.new()
 	fences.name = "Fences"
@@ -158,7 +162,7 @@ func _start_city() -> void:
 	add_child(picker)
 	picker.setup(camera, data, library)
 	# Vehicles, shops and roadblock pieces are not numbered buildings: clickable all the same.
-	var props := picker.add_props(vehicles) + picker.add_props(roadblocks) + picker.add_props(fences) + picker.add_props(jail) + picker.add_props(extras)
+	var props := picker.add_props(vehicles) + picker.add_props(roadblocks) + picker.add_props(fences) + picker.add_props(jail) + picker.add_props(extras) + picker.add_props(blockade)
 	# The military base, the carriers, the F-111 and the Golden Gate as well.
 	props += picker.add_props(fog_island) + fog_base.picks.size()
 	for e in fog_base.picks:
