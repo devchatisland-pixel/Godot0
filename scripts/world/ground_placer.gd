@@ -2,7 +2,7 @@ class_name GroundPlacer
 extends RefCounted
 ## Everything placed per cell in a chunk: road tiles (oriented from their
 ## neighbours), street lights along avenues, park details and cacti in the desert.
-## There are no trees, palms or fences on the map.
+## The only trees of the map are part of the models of its parks; there are no palms or fences.
 ## Pure functions, safe to run on worker threads.
 
 const Cat := ModelCatalog.Cat
