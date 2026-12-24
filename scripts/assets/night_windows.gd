@@ -13,6 +13,17 @@ const CATEGORIES := [ModelCat.SKYSCRAPER, ModelCat.COMMERCIAL, ModelCat.HOUSE, M
 ## Palette colours used for window glass in the Kenney city kits.
 const WINDOW_COLORS := [Color("d0e8ff"), Color("6794d9"), Color("b5ccec")]
 const MASK_SIZE := 128
+## The houses and blocks of the kits paint their windows slate blue, like their roofs and base
+## bands: a window pane is told apart by its shape (upright, small, thin), in model units.
+const PANE_WIDTH := Vector2(0.12, 0.42)
+const PANE_HEIGHT := Vector2(0.09, 0.22)
+const PANE_DEPTH := 0.1
+## Share of the panes with the light on, and their brightness at night.
+const PANES_LIT := 0.62
+const PANE_NIGHT := 1.0
+## The light blue glass of the red and white quarter (a flat colour, no texture).
+const QUARTER_CATS := [ModelCat.QUARTER_LOW, ModelCat.QUARTER_MID, ModelCat.QUARTER_TALL]
+const QUARTER_NIGHT := 0.9
 ## Pack categories lit at night -> brightness of the facade.
 const PACK_GLOW := {
 	ModelCat.TOWER_PHOTO: 0.45, ModelCat.LANDMARK: 0.55, ModelCat.NY_STREET: 0.45,
@@ -68,6 +79,8 @@ const OWN_NIGHT := 3.0
 ## The glow round the blue beacons of the forest fire truck (lamp_glow) and its strength at night.
 const LAMP_GLOW_BLUE := Color(0.1, 0.42, 1.0)
 const LAMP_GLOW_NIGHT := 1.6
+## The warm light round a street lamp.
+const LAMP_GLOW_STREET := Color(1.0, 0.62, 0.22)
 
 
 static func apply(lib: ModelLibrary) -> void:
@@ -82,6 +95,10 @@ static func apply(lib: ModelLibrary) -> void:
 	for cat in [ModelCat.TRUCK_CCF, ModelCat.CINEMA2, ModelCat.VEGAS_DOLLAR]:
 		for id in lib.ids(cat):
 			light_own(lib.meshes[id])
+	var glass := {}
+	for cat in QUARTER_CATS:
+		for id in lib.ids(cat):
+			_light_panes(lib.meshes[id] as ArrayMesh, glass, {}, true)
 	for cat in [ModelCat.SKYLINE2, ModelCat.FUTURE, ModelCat.NIGHT_SKYLINE]:
 		for id in lib.ids(cat):
 			_light_skyline(lib.meshes[id], done)
@@ -127,6 +144,7 @@ static func apply(lib: ModelLibrary) -> void:
 	ClubSigns.build(lib)
 	CityHallSign.build(lib)
 	lib.add_named("lamp_glow_blue", lamp_glow(LAMP_GLOW_BLUE))
+	lib.add_named("lamp_glow_street", lamp_glow(LAMP_GLOW_STREET))
 
 
 ## The glow in the air round a small lamp (one cell across, scaled by its instance): a soft round
@@ -326,12 +344,16 @@ static func _light_skyline(mesh: Mesh, done: Dictionary) -> void:
 static func _apply_kits(lib: ModelLibrary) -> void:
 	var lit_materials := {}
 	var masks := {}
+	var panes := {}
+	var images := {}
 	for cat in CATEGORIES:
 		for id in lib.ids(cat):
 			var mesh := lib.meshes[id]
+			if cat != ModelCat.SKYSCRAPER:
+				_light_panes(mesh as ArrayMesh, panes, images, false)
 			for s in mesh.get_surface_count():
 				var mat := mesh.surface_get_material(s) as BaseMaterial3D
-				if mat == null or mat.albedo_texture == null:
+				if mat == null or mat.albedo_texture == null or (mat.emission_enabled and mat.emission_on_uv2):
 					continue
 				if not lit_materials.has(mat):
 					lit_materials[mat] = _lit_copy(mat, masks)
@@ -376,3 +398,146 @@ static func _mask(tex: Texture2D) -> Texture2D:
 			found = found or lit
 			img.set_pixel(x, y, SignAtlas.WINDOW_LIGHT if lit else Color.BLACK)
 	return ImageTexture.create_from_image(img) if found else null
+
+## Lights some of the windows of a mesh without adding a surface: the second UV set tells the
+## lit faces apart, and a two texel map read through it holds their light. `glass`: the flat
+## light blue surfaces are the windows; else the slate panes (and the pale glass) of a kit.
+static func _light_panes(mesh: ArrayMesh, materials: Dictionary, images: Dictionary, glass: bool) -> void:
+	if mesh == null or mesh.has_meta("panes"):
+		return
+	mesh.set_meta("panes", true)
+	var surfaces := []
+	var found := false
+	for s in mesh.get_surface_count():
+		var mat := mesh.surface_get_material(s) as BaseMaterial3D
+		var arrays := mesh.surface_get_arrays(s)
+		var flags := PackedVector2Array()
+		if mat != null and glass and mat.albedo_texture == null and _is_glass(mat.albedo_color):
+			flags = _lit_faces(arrays, null)
+		elif mat != null and not glass and mat.albedo_texture != null:
+			flags = _lit_faces(arrays, _readable(mat.albedo_texture, images))
+		surfaces.append([arrays, flags, mat])
+		found = found or not flags.is_empty()
+	if not found:
+		return
+	mesh.clear_surfaces()
+	for entry in surfaces:
+		var arrays: Array = entry[0]
+		var flags: PackedVector2Array = entry[1]
+		var mat: Material = entry[2]
+		if not flags.is_empty():
+			arrays[Mesh.ARRAY_TEX_UV2] = flags
+			mat = _pane_material(mat as BaseMaterial3D, materials, QUARTER_NIGHT if glass else PANE_NIGHT)
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		mesh.surface_set_material(mesh.get_surface_count() - 1, mat)
+
+
+static func _is_glass(c: Color) -> bool:
+	return c.b > c.r + 0.15 and c.g > c.r + 0.1
+
+
+static func _readable(tex: Texture2D, images: Dictionary) -> Image:
+	if not images.has(tex):
+		var img := tex.get_image()
+		if img != null:
+			img = img.duplicate()
+			if img.is_compressed():
+				img.decompress()
+		images[tex] = img
+	return images[tex]
+
+
+## UV2 of a surface: (0.75, ..) on the lit faces, (0.25, ..) elsewhere; empty when none is lit.
+## Without `img` the whole surface is glass.
+static func _lit_faces(arrays: Array, img: Image) -> PackedVector2Array:
+	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var uvs := PackedVector2Array()
+	if img != null:
+		if arrays[Mesh.ARRAY_TEX_UV] == null:
+			return PackedVector2Array()
+		uvs = arrays[Mesh.ARRAY_TEX_UV]
+	var index := PackedInt32Array()
+	if arrays[Mesh.ARRAY_INDEX] != null:
+		index = arrays[Mesh.ARRAY_INDEX]
+	if index.is_empty():
+		index.resize(verts.size())
+		for i in verts.size():
+			index[i] = i
+	var panes: Array[int] = []   # first index of the upright slate (or glass) triangles
+	var lit: Array[int] = []
+	for t in range(0, index.size() - 2, 3):
+		if img == null:
+			panes.append(t)
+			continue
+		var uv := (uvs[index[t]] + uvs[index[t + 1]] + uvs[index[t + 2]]) / 3.0
+		var c := img.get_pixel(mini(int(fposmod(uv.x, 1.0) * img.get_width()), img.get_width() - 1),
+				mini(int(fposmod(uv.y, 1.0) * img.get_height()), img.get_height() - 1))
+		for w in WINDOW_COLORS:
+			if absf(c.r - w.r) + absf(c.g - w.g) + absf(c.b - w.b) < 0.08:
+				lit.append(t)
+				break
+		if c.r8 < 70 or c.r8 > 115 or c.g8 < 75 or c.g8 > 125 or c.b8 < c.r8 + 20 or c.b8 >= 150:
+			continue
+		var normal := (verts[index[t + 1]] - verts[index[t]]).cross(verts[index[t + 2]] - verts[index[t]])
+		if absf(normal.y) < 0.3 * normal.length():
+			panes.append(t)
+	# Faces that share a corner make one pane.
+	var parent := {}
+	var corner := {}
+	for t in panes:
+		parent[t] = t
+	for t in panes:
+		for k in 3:
+			var key := Vector3i((verts[index[t + k]] * 1000.0).round())
+			if corner.has(key):
+				parent[_root(parent, t)] = _root(parent, corner[key])
+			else:
+				corner[key] = t
+	var boxes := {}
+	for t in panes:
+		var r: int = _root(parent, t)
+		for k in 3:
+			var v := verts[index[t + k]]
+			boxes[r] = (boxes[r] as AABB).expand(v) if boxes.has(r) else AABB(v, Vector3.ZERO)
+	for t in panes:
+		var box: AABB = boxes[_root(parent, t)]
+		var width := maxf(box.size.x, box.size.z)
+		if img != null and (width < PANE_WIDTH.x or width > PANE_WIDTH.y or box.size.y < PANE_HEIGHT.x
+				or box.size.y > PANE_HEIGHT.y or minf(box.size.x, box.size.z) > PANE_DEPTH):
+			continue
+		var mid := Vector3i((box.get_center() * 100.0).round())
+		if float(CityTypes.hash2(mid.x * 31 + mid.y, mid.z, 887) & 1023) / 1024.0 < PANES_LIT:
+			lit.append(t)
+	if lit.is_empty():
+		return PackedVector2Array()
+	var out := PackedVector2Array()
+	out.resize(verts.size())
+	out.fill(Vector2(0.25, 0.5))
+	for t in lit:
+		for k in 3:
+			out[index[t + k]] = Vector2(0.75, 0.5)
+	return out
+
+
+static func _root(parent: Dictionary, t: int) -> int:
+	while parent[t] != t:
+		parent[t] = parent[parent[t]]
+		t = parent[t]
+	return t
+
+
+static func _pane_material(mat: BaseMaterial3D, materials: Dictionary, night: float) -> BaseMaterial3D:
+	if not materials.has(mat):
+		var img := Image.create(2, 1, false, Image.FORMAT_RGBA8)
+		img.set_pixel(0, 0, Color.BLACK)
+		img.set_pixel(1, 0, SignAtlas.WINDOW_LIGHT)
+		var m := mat.duplicate() as BaseMaterial3D
+		m.emission_enabled = true
+		# Additive: black colour + map, so that only the lit faces glow.
+		m.emission = Color.BLACK
+		m.emission_operator = BaseMaterial3D.EMISSION_OP_ADD
+		m.emission_texture = ImageTexture.create_from_image(img)
+		m.emission_on_uv2 = true
+		SignAtlas.register_night(m, 0.0, night)
+		materials[mat] = m
+	return materials[mat]

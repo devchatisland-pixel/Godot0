@@ -21,6 +21,7 @@ const PLAY_CENTER := 6   # the top-left cell of the middle 2x2 of the playground
 const BOARD := 7
 const BOARD_LAMP := 8
 const MUD := 11         # sand of the concert camp (ConcertSite)
+const LAWN := 13        # rough grass of the prison and antenna islands (MapPlacements)
 const TRAIL := 12       # the footpath from the concert camp to the nearest street
 
 ## Half-width of the area searched for the park round its lake.

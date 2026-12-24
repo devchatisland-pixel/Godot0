@@ -66,6 +66,12 @@ const LAST_VEHICLES := [
 	# A second school bus beside the first one.
 	["school_bus", Vector2(238.5, 203.95), Vector2(1, 0), "", 0.62],
 ]
+## Added at the very end, so that no number moves (same columns as MODELS).
+const LAST_MODELS := [
+	# Moored at the piers of the prison and antenna islands.
+	["boat_simple", "boat_simple", Vector2(48.6, 71.0), Vector2(0, 1), -BOAT_DRAUGHT, 1.0, "Boat"],
+	["boat_fishing", "boat_fishing", Vector2(33.6, 102.0), Vector2(0, 1), -BOAT_DRAUGHT, 1.0, "Fishing boat"],
+]
 const AMBULANCE := "p54_11_ambulance"
 ## From the front of a hospital lot to the middle of its ambulance (cells).
 const AMBULANCE_GAP := 0.35
@@ -79,20 +85,7 @@ func build(lib: ModelLibrary, data: CityData) -> void:
 		if data.b_kind[b] == CityTypes.Kind.DRIVE_IN:
 			n += _drive_in(lib, data.building_rect(b), n)
 	for m in MODELS:
-		if m.is_empty():
-			n += 1
-			continue
-		var mesh_name := "extra:%s" % m[1]
-		var id := lib.named_id(mesh_name)
-		if id < 0:
-			var mesh := lib.load_node(CURATED % m[0], m[1])
-			if mesh == null:
-				push_warning("[Extras] could not load " + String(m[0]))
-				continue
-			id = lib.add_named(mesh_name, mesh)
-			NightWindows.light_own(mesh)
-		_put(lib.meshes[id], m[2], m[3], m[4], m[5], m[6], "%s.glb: %s" % [m[0], m[1]], n)
-		n += 1
+		n += _model(lib, m, n)
 	for v in LATE_VEHICLES:
 		n += _vehicle(lib, v[0], v[1], v[2], v[3], 0.0, n)
 	for b in data.building_count():
@@ -100,7 +93,26 @@ func build(lib: ModelLibrary, data: CityData) -> void:
 			n += _ambulance(lib, data, b, n)
 	for v in LAST_VEHICLES:
 		n += _vehicle(lib, v[0], v[1], v[2], v[3], 0.0, n, v[4])
+	for m in LAST_MODELS:
+		n += _model(lib, m, n)
 	print("[Extras] %d placed" % n)
+
+
+## One entry of MODELS; an empty one only takes a number. Returns the numbers used.
+func _model(lib: ModelLibrary, m: Array, n: int) -> int:
+	if m.is_empty():
+		return 1
+	var mesh_name := "extra:%s" % m[1]
+	var id := lib.named_id(mesh_name)
+	if id < 0:
+		var mesh := lib.load_node(CURATED % m[0], m[1])
+		if mesh == null:
+			push_warning("[Extras] could not load " + String(m[0]))
+			return 0
+		id = lib.add_named(mesh_name, mesh)
+		NightWindows.light_own(mesh)
+	_put(lib.meshes[id], m[2], m[3], m[4], m[5], m[6], "%s.glb: %s" % [m[0], m[1]], n)
+	return 1
 
 
 ## An ambulance in front of hospital `b`, along the street its front looks at.

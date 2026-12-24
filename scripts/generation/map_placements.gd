@@ -66,6 +66,11 @@ const GRAVE_ISLET_AT := Vector2(212, 366)
 const GRAVE_ISLET_RADII := Vector2(8.5, 5.5)
 const GRAVE_ISLET_TURN := -0.4
 const GRAVE_ISLET_SEED := 5150
+## The empty islet south of the fog road, drawn as a perfect circle: given a ragged coast.
+const BARE_ISLET_AT := Vector2(334, 347)
+const BARE_ISLET_RADII := Vector2(8.5, 5.0)
+const BARE_ISLET_TURN := 0.5
+const BARE_ISLET_SEED := 9021
 
 ## The house B-01759 is taken away and the main hospital B-00789 takes its ground: the new lot
 ## and the size of its model (1 = the model's own size).
@@ -141,6 +146,13 @@ static func apply(data: CityData) -> Dictionary:
 			n["dishes"] += 1
 	_reshape_islet(data, ISLET_AT, ISLET_RADII, ISLET_TURN, ISLET_SEED,
 			Rect2i(ISLET_LOT, Vector2i(6, 4)).grow(1), 22)
+	_reshape_islet(data, BARE_ISLET_AT, BARE_ISLET_RADII, BARE_ISLET_TURN, BARE_ISLET_SEED,
+			Rect2i(), -20)
+	# It stays bare: no trees come with the new coast.
+	for y in range(int(BARE_ISLET_AT.y) - 14, int(BARE_ISLET_AT.y) + 15):
+		for x in range(int(BARE_ISLET_AT.x) - 14, int(BARE_ISLET_AT.x) + 15):
+			if data.in_bounds(x, y):
+				data.forest[data.idx(x, y)] = 0
 	# Its sea is taken north of it: the map ends south of it.
 	_reshape_islet(data, GRAVE_ISLET_AT, GRAVE_ISLET_RADII, GRAVE_ISLET_TURN, GRAVE_ISLET_SEED,
 			Rect2i(GRAVE_AT, Vector2i.ONE).grow(1), -22)
@@ -168,6 +180,47 @@ static func apply(data: CityData) -> Dictionary:
 			continue
 		n["added"] += 1
 	return n
+
+
+## The flat grey prison and antenna islands: rough grass outside a yard round what stands
+## there, a pier on the south shore, and the path from the prison to its pier. Each entry: the
+## cells of the island, the pier (runs south into the sea).
+const DRESSED_ISLANDS := [
+	[Rect2i(26, 34, 40, 36), Rect2i(46, 68, 2, 5)],   # prison
+	[Rect2i(16, 78, 36, 23), Rect2i(31, 99, 2, 5)],   # antenna
+]
+const PRISON_PATH_X := 47
+const PRISON_PATH_Y := Vector2i(57, 67)
+
+
+static func _dress_islands(data: CityData) -> int:
+	var noise := FastNoiseLite.new()
+	noise.seed = 3309
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	noise.frequency = 0.3
+	var built: Array[Rect2i] = []
+	for b in data.building_count():
+		if data.b_kind[b] != Kind.EMPTY:
+			built.append(data.building_rect(b))
+	var painted := 0
+	for isle in DRESSED_ISLANDS:
+		var area: Rect2i = isle[0]
+		for y in range(area.position.y, area.end.y):
+			for x in range(area.position.x, area.end.x):
+				var i := data.idx(x, y)
+				if data.terrain[i] != CityTypes.Terrain.LAND or data.deco[i] != 0:
+					continue
+				# The yard: one cell round a building, two where the noise says so.
+				var yard := 2 if noise.get_noise_2d(x, y) > 0.15 else 1
+				if built.any(func(r: Rect2i) -> bool: return r.grow(yard).has_point(Vector2i(x, y))):
+					continue
+				data.deco[i] = AmenitiesPlanner.LAWN
+				painted += 1
+		var pier: Rect2i = isle[1]
+		data.add_building(pier, Kind.PIER, 2, CityTypes.hash2(pier.position.x, pier.position.y, 26), 0.5)
+	for y in range(PRISON_PATH_Y.x, PRISON_PATH_Y.y + 1):
+		data.deco[data.idx(PRISON_PATH_X, y)] = AmenitiesPlanner.TRAIL
+	return painted
 
 
 ## What comes after VegasNeons: the houses round the city hall, the street of the hotel, the lane.
@@ -199,6 +252,7 @@ static func apply_late(data: CityData) -> Dictionary:
 			if c == run[1]:
 				break
 			c += step
+	n["island_grass"] = _dress_islands(data)
 	return n
 
 
