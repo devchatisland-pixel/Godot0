@@ -88,6 +88,8 @@ func generate() -> CityData:
 	# The empty plots of the suburbs, the red district and the south apartments, built on with
 	# the models chosen for them.
 	print("[City] empty plots filled: ", ZoneFill.apply(data))
+	# Models placed by hand on the map as it now is: last, so no building number moves.
+	print("[City] placements: ", MapPlacements.apply(data))
 	data.build_chunk_index()
 	_report(1.0, "City ready")
 	var services: Dictionary = core["services"].duplicate()

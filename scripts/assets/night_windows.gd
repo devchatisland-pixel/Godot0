@@ -103,6 +103,11 @@ static func apply(lib: ModelLibrary) -> void:
 				_light_facade(mesh, 0.45, done)
 	for id in lib.ids(ModelCat.BILLBOARD):
 		light_billboard(lib.meshes[id])
+	# The hand-placed buildings (MapPlacements): their own night map, else a lit facade.
+	for label: String in MapPlacements.PACK_MODELS:
+		var id := lib.named_id(ModelLibrary.ADDED_PREFIX + label)
+		if id >= 0 and label != MapPlacements.DISH_MODEL and not light_own(lib.meshes[id]):
+			_light_facade(lib.meshes[id], MapPlacements.NIGHT_GLOW, done)
 
 
 ## Billboards: only the flat poster panel lights up at night, lit by its own picture (a blank

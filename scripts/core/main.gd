@@ -97,6 +97,7 @@ func _start_city() -> void:
 	FarmMeshes.build_all(library)
 	ParkMeshes.build_all(library)
 	NightWindows.apply(library)
+	print("[City] quarter buildings turned: ", MapPlacements.turn_quarters(data, library))
 	var ground := GroundLayer.new()
 	ground.name = "Ground"
 	add_child(ground)
@@ -137,6 +138,11 @@ func _start_city() -> void:
 	add_child(vehicles)
 	vehicles.build(data, library)
 
+	var extras := MapExtras.new()
+	extras.name = "Extras"
+	add_child(extras)
+	extras.build(library, data)
+
 	var fences := MapFences.new()
 	fences.name = "Fences"
 	add_child(fences)
@@ -152,7 +158,7 @@ func _start_city() -> void:
 	add_child(picker)
 	picker.setup(camera, data, library)
 	# Vehicles, shops and roadblock pieces are not numbered buildings: clickable all the same.
-	var props := picker.add_props(vehicles) + picker.add_props(roadblocks) + picker.add_props(fences) + picker.add_props(jail)
+	var props := picker.add_props(vehicles) + picker.add_props(roadblocks) + picker.add_props(fences) + picker.add_props(jail) + picker.add_props(extras)
 	# The military base, the carriers, the F-111 and the Golden Gate as well.
 	props += picker.add_props(fog_island) + fog_base.picks.size()
 	for e in fog_base.picks:
