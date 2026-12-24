@@ -20,7 +20,7 @@ const FAR_COLORS := {
 	Kind.CASINO: Color("8e3a9a"), Kind.NIGHTCLUB: Color("e8a98a"),
 	Kind.FERRIS_WHEEL: Color("f4f2f8"), Kind.DRIVE_IN: Color("4c4f5e"),
 	Kind.LIGHTHOUSE: Color("d23b2f"), Kind.TELECOM_TOWER: Color("d23b2f"),
-	Kind.SAT_DISH: Color("f4f2f8"), Kind.MESA: Color("c98a4b"), Kind.POND: Color("5fb7e0"),
+	Kind.SAT_DISH: Color("f4f2f8"), Kind.MESA: Color("c98a4b"),
 	Kind.LANDMARK: Color("c9c2b0"), Kind.SHOPPING_CENTER: Color("5aa9d6"),
 	Kind.CINEMA: Color("e98b8b"), Kind.OUTPOST: Color("a9876a"), Kind.QUARTER_BLDG: Color("efe6e3"),
 	Kind.UN_HQ: Color("4f8fb8"), Kind.PRISON: Color("d7d2c4"),
@@ -64,14 +64,14 @@ const NAMED := {
 	Kind.CASINO: ["casino"], Kind.NIGHTCLUB: ["club_a", "club_b", "club_c"],
 	Kind.FERRIS_WHEEL: ["ferris_wheel"], Kind.DRIVE_IN: ["drive_in"],
 	Kind.LIGHTHOUSE: ["lighthouse"], Kind.TELECOM_TOWER: ["telecom_tower"],
-	Kind.SAT_DISH: ["sat_dish"], Kind.MESA: ["mesa"], Kind.POND: ["pond"],
+	Kind.SAT_DISH: ["sat_dish"], Kind.MESA: ["mesa"],
 	Kind.UN_HQ: ["un_hq"], Kind.PRISON: ["prison"],
 }
 ## Kinds whose variant is the seed itself (museums: one of each).
 const SEED_VARIANTS: Array[int] = [Kind.MUSEUM]
 ## Small props that keep their modelled size instead of filling the lot.
 const FIXED_SIZE: Array[int] = [
-	Kind.LIGHTHOUSE, Kind.TELECOM_TOWER, Kind.SAT_DISH, Kind.MESA, Kind.POND,
+	Kind.LIGHTHOUSE, Kind.TELECOM_TOWER, Kind.SAT_DISH, Kind.MESA,
 	Kind.FOUNTAIN, Kind.CRANE, Kind.MOUNTAIN, Kind.OIL_PUMP, Kind.STALL, Kind.GRAVE, Kind.BT_TOWER,
 	Kind.DRIVE_IN,
 ]
@@ -171,7 +171,8 @@ const SOUTH_ONLY_MODEL := "carto.glb: house1"
 
 static func _pick_model(data: CityData, lib: ModelLibrary, i: int, facing_override: int = -1) -> Dictionary:
 	# The jail is the whole walled prison of PrisonCompound: the cellhouse lot has no model of its own.
-	if data.b_kind[i] == Kind.PRISON:
+	# The lake is part of the landscape of CentralPark.
+	if data.b_kind[i] == Kind.PRISON or data.b_kind[i] == Kind.POND:
 		return {}
 	var pick := _pick_model_raw(data, lib, i, facing_override)
 	var facing: int = data.b_facing[i] if facing_override < 0 else facing_override
