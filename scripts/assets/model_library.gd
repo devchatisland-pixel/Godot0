@@ -31,6 +31,8 @@ var _pending: Array[Dictionary] = []
 ## Ids of the models drawn as another one (ModelEdits.replaced), swapped once everything is loaded.
 var _swaps: Array[int] = []
 var _yard_loaded := false
+## Meshes of the hand-placed buildings (MapPlacements), named ADDED_PREFIX + model name.
+const ADDED_PREFIX := "add:"
 var _total := 0
 # Curated pack currently open (packs hold many buildings, opened once each).
 var _pack_path := ""
@@ -77,7 +79,26 @@ func load_next(count: int) -> float:
 			_yard_loaded = true
 			for c: String in YARD_CONTAINERS:
 				load_named("yardbox:" + c.trim_prefix("container-"), "res://shops/models/%s.glb" % c)
+			_load_added()
 	return 1.0 - float(_pending.size()) / float(_total)
+
+
+## The models of MapPlacements, each in a mesh of its own (also those ModelEdits took off the
+## map), labelled with their plain name.
+func _load_added() -> void:
+	for label: String in MapPlacements.PACK_MODELS:
+		var src: Array = MapPlacements.PACK_MODELS[label]
+		var mesh := _load_pack_mesh(MapPlacements.CURATED % src[0], src[1])
+		if mesh == null:
+			push_warning("[Models] could not load " + label)
+			continue
+		named[ADDED_PREFIX + label] = add_mesh(mesh, 0, label)
+	_close_pack()
+	for v: String in MapPlacements.VEHICLES:
+		var id := MapVehicles.mesh_id(self, v)
+		if id >= 0:
+			named[ADDED_PREFIX + v] = id
+			names[id] = v
 
 
 ## A replaced model keeps its label and category but takes the mesh (and size) of its replacement.
@@ -132,6 +153,13 @@ func has_cat(cat: int) -> bool:
 
 func named_id(name: String) -> int:
 	return named.get(name, -1)
+
+
+## The mesh of the top-level node `node_name` of a pack, outside the catalog.
+func load_node(path: String, node_name: String) -> Mesh:
+	var mesh := _load_pack_mesh(path, node_name)
+	_close_pack()
+	return mesh
 
 
 ## Loads one model file (imported or raw) as a mesh named `name`; returns its id or -1.

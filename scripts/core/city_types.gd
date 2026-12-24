@@ -119,6 +119,7 @@ enum Kind {
 	CONCERT,          # the concert camp near the north-east beach (ConcertSite): stage, lights, stands
 	SKYLINE_BLDG,     # tower of the night skyline pack on the urban island (UrbanSkyline); seed = model
 	BASKET_COURT,     # basketball court with its two hoops (MapRetouch)
+	ADDED,            # a model placed by hand (MapPlacements); b_model names it
 }
 
 const SERVICE_KINDS: Array[int] = [
