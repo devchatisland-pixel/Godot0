@@ -21,6 +21,13 @@ const UN_EMBLEM := 0.38
 ## "prison" mesh (3.9 wide), and how far behind the middle it stands.
 const PRISON_HALL := 2.5
 const PRISON_HALL_BACK := 0.22
+## Small lamps that need a glow in the air to be seen at night (NightWindows.lamp_glow): model ->
+## [glow mesh, its size in cells, the lamps from the middle of the model's box, as shares of its
+## size]. The two blue beacons on the cab of the forest fire truck.
+const LAMP_GLOWS := {
+	"truck_ccf_night.glb: truck_ccf": ["lamp_glow_blue", 0.5,
+			[Vector3(-0.2525, 0.474, 0.3668), Vector3(0.2525, 0.474, 0.3668)]],
+}
 
 static func place_extras(data: CityData, lib: ModelLibrary, i: int, kind: int,
 		pick: Dictionary, batch: InstanceBatch) -> void:
@@ -46,6 +53,11 @@ static func place_extras(data: CityData, lib: ModelLibrary, i: int, kind: int,
 				for part in ClubSigns.PARTS:
 					if lib.named_id(part) >= 0:
 						batch.add(lib.named_id(part), xform)
+			if LAMP_GLOWS.has(lib.model_name(pid)):
+				var glow: Array = LAMP_GLOWS[lib.model_name(pid)]
+				for lamp: Vector3 in glow[2]:
+					batch.add(lib.named_id(glow[0]), Transform3D(Basis.from_scale(Vector3.ONE * float(glow[1])),
+							xform * (box.get_center() + box.size * lamp)))
 		Kind.TELECOM_TOWER, Kind.BT_TOWER:
 			if lib.model_name(pid) == MapChanges.RADIO_TOWER:
 				# A small round light capping the tip of the antenna: red on the radio tower, green on the one

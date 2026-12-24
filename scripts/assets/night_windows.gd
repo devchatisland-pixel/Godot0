@@ -65,6 +65,9 @@ const BILLBOARD_GLOW := 1.0
 ## A higher value makes the light the lamps throw around them stronger; the lamps themselves
 ## keep their colour.
 const OWN_NIGHT := 3.0
+## The glow round the blue beacons of the forest fire truck (lamp_glow) and its strength at night.
+const LAMP_GLOW_BLUE := Color(0.1, 0.42, 1.0)
+const LAMP_GLOW_NIGHT := 1.6
 
 
 static func apply(lib: ModelLibrary) -> void:
@@ -122,6 +125,43 @@ static func apply(lib: ModelLibrary) -> void:
 		if id >= 0:
 			_light_facade(lib.meshes[id], WALL_NEON_NIGHT, done, NEON_DAY, true)
 	ClubSigns.build(lib)
+	lib.add_named("lamp_glow_blue", lamp_glow(LAMP_GLOW_BLUE))
+
+
+## The glow in the air round a small lamp (one cell across, scaled by its instance): a soft round
+## spot that always faces the camera and only adds light, invisible by day. It lights nothing
+## else. Its middle is the lamp; it is drawn a bit nearer to the camera, so that what the lamp
+## stands on does not cut it in half.
+static func lamp_glow(color: Color) -> ArrayMesh:
+	var spot := Gradient.new()
+	spot.offsets = PackedFloat32Array([0.0, 0.1, 0.22, 0.45, 0.7, 1.0])
+	spot.colors = PackedColorArray([color.lerp(Color.WHITE, 0.75), color.lerp(Color.WHITE, 0.4), color * 0.75,
+			color * 0.3, color * 0.09, Color.BLACK])
+	var tex := GradientTexture2D.new()
+	tex.gradient = spot
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	tex.width = 64
+	tex.height = 64
+	var m := StandardMaterial3D.new()
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	m.billboard_keep_scale = true
+	m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
+	m.albedo_color = Color.BLACK
+	m.emission_enabled = true
+	m.emission = Color.BLACK
+	m.emission_operator = BaseMaterial3D.EMISSION_OP_ADD
+	m.emission_texture = tex
+	SignAtlas.register_night(m, 0.0, LAMP_GLOW_NIGHT)
+	var quad := QuadMesh.new()
+	quad.center_offset = Vector3(0, 0, 0.6)
+	var out := ArrayMesh.new()
+	out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, quad.get_mesh_arrays())
+	out.surface_set_material(0, m)
+	return out
 
 
 ## The sign WELCOME TO LAS VEGAS: part of the name of each material -> [colour of its light, day,
