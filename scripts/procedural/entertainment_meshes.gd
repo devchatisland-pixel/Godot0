@@ -36,7 +36,7 @@ static func build_all(lib: ModelLibrary) -> void:
 	lib.add_named("chapel", chapel())
 	lib.add_named("resort", resort())
 	lib.add_named("ferris_wheel", ferris_wheel())
-	lib.add_named("drive_in", DriveInMeshes.build())
+	lib.add_named("drive_in", DriveInMeshes.build(lib))
 
 
 # --- Casino palace (3x3): purple tiers, golden dome, neon sign ---------------------

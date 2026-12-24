@@ -409,7 +409,7 @@ const FACTORY_AT := Vector2i(120, 253)
 ## Ferris wheel stands on it (one column east of the street of column 181, which serves the quarter
 ## buildings beside it); the hotel B-01060 looks east; three quarter buildings share a model.
 const DRIVE_IN_AT := Vector2i(190, 305)
-const DRIVE_IN_LOT := Rect2i(178, 271, 5, 4)
+const DRIVE_IN_LOT := Rect2i(175, 265, 11, 10)
 const DRIVE_IN_ROAD_X := 180
 const DRIVE_IN_ROAD_TO_Y := 277
 const WHEEL_AT := Vector2i(203, 309)
@@ -512,6 +512,10 @@ static func _red_district(data: CityData) -> int:
 		_clear_trees(data, DRIVE_IN_LOT.grow(1))
 		_relocate(data, drive, DRIVE_IN_LOT, 2)
 		data.b_facing[drive] = 2
+		# The model leaves the corners of its lot free: meadow, as all round it.
+		for y in range(DRIVE_IN_LOT.position.y, DRIVE_IN_LOT.end.y):
+			for x in range(DRIVE_IN_LOT.position.x, DRIVE_IN_LOT.end.x):
+				data.zone[data.idx(x, y)] = Zone.NATURE
 		for y in range(DRIVE_IN_LOT.end.y, DRIVE_IN_ROAD_TO_Y):
 			var i := data.idx(DRIVE_IN_ROAD_X, y)
 			data.road[i] = CityTypes.ROAD_STREET

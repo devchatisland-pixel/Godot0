@@ -29,7 +29,9 @@ const VEHICLES := [
 	["m8_wagon_sloped_burgundy", Vector2(206.6, 208.6), Vector2(-1, 0), ""],
 	["m8_pickup_blue", Vector2(206.6, 209.3), Vector2(-1, 0), ""],
 ]
-## Cars of the drive-in (in turn), in two rows facing the screen.
+## Cars of the drive-in (in turn), in the bays of DriveInMeshes. The first ones are numbered here,
+## the others at the very end, so that no number moves.
+const DRIVE_IN_FIRST := 12
 const DRIVE_IN_CARS := ["m8_sedan_mustard", "m8_pickup_blue", "m8_pickup_olive", "m8_long_sedan_black",
 		"m8_wagon_blue", "m8_wagon_sloped_burgundy"]
 
@@ -81,9 +83,7 @@ func build(lib: ModelLibrary, data: CityData) -> void:
 	var n := 0
 	for v in VEHICLES:
 		n += _vehicle(lib, v[0], v[1], v[2], v[3], 0.0, n, v[4] if v.size() > 4 else 1.0)
-	for b in data.building_count():
-		if data.b_kind[b] == CityTypes.Kind.DRIVE_IN:
-			n += _drive_in(lib, data.building_rect(b), n)
+	n += _drive_in(lib, data, 0, DRIVE_IN_FIRST, n)
 	for m in MODELS:
 		n += _model(lib, m, n)
 	for v in LATE_VEHICLES:
@@ -95,6 +95,7 @@ func build(lib: ModelLibrary, data: CityData) -> void:
 		n += _vehicle(lib, v[0], v[1], v[2], v[3], 0.0, n, v[4])
 	for m in LAST_MODELS:
 		n += _model(lib, m, n)
+	n += _drive_in(lib, data, DRIVE_IN_FIRST, 1000, n)
 	print("[Extras] %d placed" % n)
 
 
@@ -134,16 +135,19 @@ func _vehicle(lib: ModelLibrary, id: String, at: Vector2, heading: Vector2, titl
 	return 1
 
 
-## Six cars in each of two rows, in the bays of the drive-in (it faces south, the screen at
-## its back).
-func _drive_in(lib: ModelLibrary, r: Rect2i, n: int) -> int:
+## The cars `from` .. `to` - 1 of the drive-in, each in its bay, its nose to the screen.
+func _drive_in(lib: ModelLibrary, data: CityData, from: int, to: int, n: int) -> int:
 	var made := 0
-	var middle := Vector2(r.position) + Vector2(r.size) * 0.5
-	for row in DriveInMeshes.ROW_Z.size():
-		for i in DriveInMeshes.BAY_X.size():
-			var id: String = DRIVE_IN_CARS[(i + row * 3) % DRIVE_IN_CARS.size()]
-			var spot := DriveInMeshes.car_spot(row, i)
-			made += _vehicle(lib, id, middle + spot, DriveInMeshes.car_heading(spot), "", 0.03, n + made)
+	for b in data.building_count():
+		if data.b_kind[b] != CityTypes.Kind.DRIVE_IN:
+			continue
+		var r := data.building_rect(b)
+		var middle := Vector2(r.position) + Vector2(r.size) * 0.5
+		var spots := DriveInMeshes.car_spots()
+		for i in range(from, mini(to, spots.size())):
+			var id: String = DRIVE_IN_CARS[(i * 5 + i / 6) % DRIVE_IN_CARS.size()]
+			made += _vehicle(lib, id, middle + spots[i], DriveInMeshes.car_heading(spots[i]), "",
+					DriveInMeshes.CAR_LIFT, n + made)
 	return made
 
 
