@@ -24,7 +24,8 @@ as it is (a backup); only the lists the game reads (.models.json) point to the d
                                              copy in front of its original (python tools/make_night_variants.py shops)
   vehicles/.../police_us_cruiser_night.glb   the red and the blue lens of the light bar glow
   FREEMODELS/curated/hotel_orange_night.glb  hotel_orange of hotel_low.glb; the word HOTEL glows red
-  vehicles/.../police_jp_black_night.glb     the red roof beacon, the tail lights and the headlights glow
+  vehicles/.../police_jp_black_night.glb     the red lens of the roof beacon and the headlights glow; no
+                                             light on the rest of the car (flat_night_map)
 
 The night map does not use the texture coordinates of the model (several faces of these models
 share the same texels, so a light painted there would show in the wrong places too). It has its
@@ -51,6 +52,7 @@ Usage:  python tools/make_night_variants.py          (everything)
         python tools/make_night_variants.py gas      (the gas station of free_mini only)
         python tools/make_night_variants.py shops    (the night copies of the shops only)
         python tools/make_night_variants.py stadium  (the stadium only)
+        python tools/make_night_variants.py police_jp  (the black Japanese police car only)
 Needs:  numpy, Pillow.
 """
 import io, json, os, struct
@@ -488,6 +490,20 @@ def night_map(tri, lamps, reach, strength, base=0.0, size=MAP_SIZE, plain=False)
         block[sel] = value
     stored = np.clip(img, 0.0, 1.0) if plain else to_srgb(img)
     return uv2, Image.fromarray((stored * 255).round().astype(np.uint8))
+
+
+def flat_night_map(tri, lamps, patch=32):
+    """Night map of lamps that throw no light around them: one plain patch per lamp
+    [(triangles, colour)] after a black one. All the corners of a triangle point at the middle
+    of its patch, so no light can bleed on the other faces, however far the model is seen from
+    (in night_map the patches of neighbours melt together in the small mipmaps)."""
+    img = np.zeros((patch, patch * (len(lamps) + 1), 3))
+    uv2 = np.full((len(tri.pos), 3, 2), 0.5)
+    uv2[..., 0] = 0.5 / (len(lamps) + 1)
+    for k, (mask, rgb) in enumerate(lamps, 1):
+        img[:, k * patch:(k + 1) * patch] = lamp_value(rgb)
+        uv2[mask, :, 0] = (k + 0.5) / (len(lamps) + 1)
+    return uv2, Image.fromarray((img * 255).round().astype(np.uint8))
 
 
 def write_geometry(g, tri, uv2=None):
@@ -1183,23 +1199,17 @@ def cruiser_bar(tri):
 
 
 def police_jp():
-    # The black car is nearly all black: a wide red glow painted its whole roof and sides. Only its
-    # lamps shine: the red beacon (with a small pool of light on the roof under it), the red tail
-    # lights and the warm headlights, picked by the colour of the texture. The body stays dark.
+    # The black car: any light painted on its body shows as a red reflection. Its only red light
+    # is the lens of the beacon on the roof (not the grey foot of the beacon, not the tail
+    # lights); the warm headlights shine too, and nothing else gets any light.
     g = GLB(os.path.join(VEH, 'police_jp_black.glb'))
     tri = Triangles(g)
     col = to_srgb(tri.colours())
-    z = tri.pos.mean(1)[:, 2]
-    body = tri.mesh == 0
-    tail = body & (z > 1.8) & (col[:, 0] > 0.5) & (col[:, 1] < 0.25)
-    head = body & (z < -1.7) & (col.min(1) > 0.7)
-    beacon = tri.mesh == 6
-    print('  police_jp_black: %d beacon, %d tail light and %d headlight triangles' % (beacon.sum(), tail.sum(), head.sum()))
-    assert beacon.any() and tail.any() and head.any()
-    lamps = [(beacon, (1.0, 0.06, 0.04), {'reach': 0.13, 'strength': 0.9}),
-             (tail, (1.0, 0.05, 0.03), {'reach': 0.05, 'strength': 0.2}),
-             (head, (1.0, 0.93, 0.75), {'reach': 0.05, 'strength': 0.2})]
-    uv2, img = night_map(tri, lamps, reach=0.1, strength=0.3, plain=True)
+    head = (tri.mesh == 0) & (tri.pos.mean(1)[:, 2] < -1.7) & (col.min(1) > 0.7)
+    beacon = (tri.mesh == 6) & (col[:, 0] > 0.4) & (col[:, 1] < 0.2)
+    print('  police_jp_black: %d beacon and %d headlight triangles' % (beacon.sum(), head.sum()))
+    assert beacon.any() and head.any()
+    uv2, img = flat_night_map(tri, [(beacon, (1.0, 0.06, 0.04)), (head, (1.0, 0.93, 0.75))])
     write_night(g, tri, uv2, img, 'police_jp_black_lamps')
     g.j['nodes'][g.root()]['name'] = 'police_jp_black_night'
     g.save(os.path.join(VEH, 'police_jp_black_night.glb'))
