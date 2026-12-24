@@ -5,8 +5,8 @@ tools/vegas_parts.py and tools/make_drive_in.py:
       (units = cells, centred on the origin, the front on +Z): squares with a fountain, a pond,
       a playground, a rose garden, a cafe terrace, and planted strips for the ground one cell wide
 
-Lawns, paved paths, clipped hedges, round shrubs and flowers: no tree and no lamp (the owner had
-both taken off the map). Nothing is made of little cubes; the kerb is that of the streets.
+Lawns, paved paths, clipped hedges, round shrubs, flowers and small trees (TREES, the models of
+tools/park_trees.py); no lamp. Nothing is made of little cubes; the kerb is that of the streets.
 scripts/generation/commercial_fill.gd lays them, scripts/procedural/park_meshes.gd loads them.
 
 Usage:  python tools/make_city_parks.py
@@ -18,6 +18,7 @@ import numpy as np
 import make_vegas_buildings as V
 import make_drive_in as D
 import vegas_parts as P
+import park_trees
 
 lin = V.lin
 MATERIALS = {
@@ -49,6 +50,7 @@ MATERIALS = {
     'blue': (lin('#5f9fc4'), None, 0.0, 0.8),
     'glass': (lin('#a9d6e2'), None, 0.0, 0.4),
 }
+MATERIALS.update(park_trees.MATERIALS)
 
 MARGIN = 0.05           # from the edge of the lot to the kerb
 KERB, LAWN, PATH = 0.035, 0.045, 0.052
@@ -653,13 +655,43 @@ PARKS = [
 ]
 
 
+# Trees of each park: x, z, kind, size (1 = as tall as in the central park). They stand clear of the
+# paths, benches and tables, and their crowns stay over the lot.
+TREES = {
+    'park_4x4_a': [(1.57, 1.57, 'elm', 0.62), (-1.57, 1.57, 'birch', 0.72), (-1.57, -1.57, 'oak', 0.55), (1.57, -1.57, 'elm', 0.66),
+                   (1.64, -0.72, 'birch', 0.6), (-1.64, 0.72, 'birch', 0.6)],
+    'park_3x4_a': [(1.13, 0.88, 'birch', 0.72), (-1.1, 0.92, 'elm', 0.6), (-1.1, -0.9, 'oak', 0.52), (1.13, -0.88, 'elm', 0.6)],
+    'park_3x4_b': [(-0.98, -1.48, 'elm', 0.66), (0.98, -1.48, 'oak', 0.55), (1.0, -0.32, 'birch', 0.7)],
+    'park_3x3_a': [(1.17, 0.6, 'birch', 0.66), (-0.6, 1.17, 'elm', 0.5), (-1.17, -0.6, 'elm', 0.52), (0.6, -1.17, 'birch', 0.7)],
+    'park_3x3_b': [(1.13, 1.13, 'birch', 0.6), (-1.13, 1.13, 'elm', 0.5), (-1.13, -1.13, 'birch', 0.66), (1.13, -1.13, 'elm', 0.54)],
+    'park_3x3_c': [(-0.98, -0.98, 'oak', 0.55), (1.02, -1.02, 'elm', 0.56)],
+    'park_2x4_a': [(0.72, 1.5, 'birch', 0.62), (-0.72, 1.5, 'birch', 0.56), (-0.72, -1.5, 'birch', 0.66), (0.72, -1.5, 'birch', 0.58)],
+    'park_2x3_a': [(-0.62, 1.15, 'elm', 0.54), (0.62, -1.15, 'oak', 0.46), (-0.66, 0.16, 'birch', 0.6)],
+    'park_2x3_b': [(0.64, -1.13, 'elm', 0.54), (-0.64, -1.13, 'birch', 0.68)],
+    'park_2x2_a': [(-0.69, -0.69, 'elm', 0.5), (0.69, -0.69, 'birch', 0.64), (-0.69, 0.69, 'birch', 0.56)],
+    'park_2x2_b': [(-0.66, -0.66, 'birch', 0.68), (0.66, 0.66, 'birch', 0.58)],
+    'park_2x2_c': [(-0.69, -0.69, 'birch', 0.68), (0.69, -0.69, 'elm', 0.48)],
+    'park_1x3_a': [(-0.21, -0.5, 'birch', 0.56), (0.21, 0.5, 'birch', 0.6)],
+    'park_1x3_b': [(0, -1.0, 'birch', 0.74), (0, 1.0, 'elm', 0.6)],
+    'park_1x2_a': [(0.2, 0.0, 'birch', 0.58)],
+    'park_1x2_b': [(0, -0.5, 'elm', 0.62)],
+    'park_1x1_a': [(0, 0, 'birch', 0.76)],
+    'park_1x1_b': [(-0.23, -0.27, 'birch', 0.46)],
+}
+
+
 if __name__ == '__main__':
     models, used = [], set()
     for name, build in PARKS:
         m = V.Model(name)
         build(m)
+        rng = np.random.default_rng(len(models))
+        for x, z, kind, size in TREES[name]:
+            park_trees.plant(m, x, z, kind, size, rng, LAWN)
         models.append(m)
         used |= set(m.parts)
         lo, hi = m.size()
+        w, d = (int(v) / 2 for v in name.split('_')[1].split('x'))
+        assert np.all(np.abs([lo[0], hi[0]]) <= w) and np.all(np.abs([lo[2], hi[2]]) <= d), name + ' sticks out of its lot'
         print('%s  size %s  %5d triangles' % (name, np.round(hi - lo, 2), sum(len(np.concatenate(p)) for p, _ in m.parts.values())))
     V.write_pack(models, os.path.join(V.CUR, 'city_parks.glb'), 'city_parks', {k: v for k, v in MATERIALS.items() if k in used})
