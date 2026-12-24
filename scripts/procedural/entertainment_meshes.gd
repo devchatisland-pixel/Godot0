@@ -36,7 +36,7 @@ static func build_all(lib: ModelLibrary) -> void:
 	lib.add_named("chapel", chapel())
 	lib.add_named("resort", resort())
 	lib.add_named("ferris_wheel", ferris_wheel())
-	lib.add_named("drive_in", drive_in())
+	lib.add_named("drive_in", DriveInMeshes.build())
 
 
 # --- Casino palace (3x3): purple tiers, golden dome, neon sign ---------------------
@@ -221,32 +221,4 @@ static func ferris_wheel() -> ArrayMesh:
 		k.block(hub + Vector3(cos(a), sin(a), 0) * radius * 1.02 + Vector3(0, -0.02, 0.03),
 				Vector3(0.05, 0.05, 0.02), PINK)
 	k.neon(false)
-	return k.commit()
-
-
-# --- Drive-in cinema (4x3): big screen showing a film, cars facing it, lamp posts ----------------
-static func drive_in() -> ArrayMesh:
-	var k := MeshKit.new()
-	k.box(Vector3(-1.95, 0, -1.45), Vector3(3.9, 0.02, 2.9), ASPHALT)
-	# Screen on two legs at the back; the film glows at night like a sign.
-	for x in [-1.0, 1.0]:
-		k.box(Vector3(x - 0.05, 0, -1.35), Vector3(0.1, 0.5, 0.1), STEEL)
-	k.box(Vector3(-1.45, 0.45, -1.4), Vector3(2.9, 1.2, 0.08), WHITE)
-	k.panel(Vector3(-1.35, 0.52, -1.315), Vector3(2.7, 0, 0), Vector3(0, 1.06, 0), "movie")
-	k.neon(true)
-	k.box(Vector3(1.5, 0.02, 1.2), Vector3(0.4, 0.35, 0.06), YELLOW)
-	k.neon(false)
-	# Projection booth and its beam light.
-	k.box(Vector3(-0.25, 0.02, 1.0), Vector3(0.5, 0.3, 0.35), Color("e8e4d8"), Color("8f86a6"))
-	# No cars in the model: real catalog cars park on the lot (VehicleSites._drive_in_cars).
-	# Lamp posts around the lot, a string of bulbs over the entrance.
-	for p in [Vector3(-1.85, 0, -1.3), Vector3(1.85, 0, -1.3), Vector3(-1.85, 0, 1.3), Vector3(1.85, 0, 1.3)]:
-		k.block(p, Vector3(0.04, 0.6, 0.04), STEEL)
-	k.glow(true)
-	for p in [Vector3(-1.85, 0, -1.3), Vector3(1.85, 0, -1.3), Vector3(-1.85, 0, 1.3), Vector3(1.85, 0, 1.3)]:
-		k.block(p + Vector3(0, 0.6, 0), Vector3(0.1, 0.06, 0.1), Color.WHITE)
-	for i in 9:
-		k.block(Vector3(-1.9 + i * 0.475, 0.45, 1.42), Vector3(0.06, 0.06, 0.06), Color.WHITE)
-	k.block(Vector3(0, 0.25, 0.98), Vector3(0.12, 0.08, 0.04), Color.WHITE)
-	k.glow(false)
 	return k.commit()

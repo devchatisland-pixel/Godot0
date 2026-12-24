@@ -134,16 +134,16 @@ func _vehicle(lib: ModelLibrary, id: String, at: Vector2, heading: Vector2, titl
 	return 1
 
 
-## Six cars in each of two rows on the drive-in lot (it faces south, the screen at its back).
+## Six cars in each of two rows, in the bays of the drive-in (it faces south, the screen at
+## its back).
 func _drive_in(lib: ModelLibrary, r: Rect2i, n: int) -> int:
 	var made := 0
-	var rows := [0.36, 0.62]
-	for row in rows.size():
-		for i in 6:
+	var middle := Vector2(r.position) + Vector2(r.size) * 0.5
+	for row in DriveInMeshes.ROW_Z.size():
+		for i in DriveInMeshes.BAY_X.size():
 			var id: String = DRIVE_IN_CARS[(i + row * 3) % DRIVE_IN_CARS.size()]
-			var at := Vector2(r.position.x + r.size.x * (0.07 + 0.86 * (i + 0.5) / 6.0),
-					r.position.y + r.size.y * rows[row])
-			made += _vehicle(lib, id, at, Vector2(0, -1), "", 0.03, n + made)
+			var spot := DriveInMeshes.car_spot(row, i)
+			made += _vehicle(lib, id, middle + spot, DriveInMeshes.car_heading(spot), "", 0.03, n + made)
 	return made
 
 
