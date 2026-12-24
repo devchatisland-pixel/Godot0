@@ -573,6 +573,7 @@ Not used:
 
 * Sixteenth wave: "Windows Logo (2001-2012) in 3D" by ZoeError Remakes, "Neon joysticks" by local.yany, "BAR sign board" by alina_dreiman, "SCHOOL BUS - low poly model" by Jasmin Daniel, "Jeep" by rajibkc and "Low Poly Building" by Ahmed Galeb, CC BY 4.0
 * "Armored Vehicle-Test" and "Armored Vehicle+Animation" by Kapi777 (the two Humvees): **CC BY-NC 4.0, non-commercial use only**
+* "Gh0sthunter.Ambulance" by -X-ScornGames (the ghost hunters' car of the Golden Gate blockade, reduced): CC BY 4.0
 * "Woman in Martini Neon Sign" by trashbinkr and "Low poly Hotel 1" by assetfactory: Sketchfab Standard licence (raw files kept out of git)
 * Nineteenth wave: "GAME READY MILITARY BASE ASSET PACK" by Oxygen3D (the checkpoint), "Light House" by Oksana3D and
   "Night club sign" by Mantas Stankaitis, CC BY 4.0; "Simple Chainlink Fence" by trashbinkr (the "Danger" plate),
@@ -635,7 +636,7 @@ scripts/
   procedural/ mesh_kit.gd (low-poly builder), sign_atlas.gd (signs + night materials),
               service_meshes.gd, civic_meshes.gd (bank, U.N., prison), landmark_meshes.gd,
               entertainment_meshes.gd (Las Vegas), nature_meshes.gd (desert, coast),
-              public_meshes.gd (post office; museums and hotels as fallbacks), cemetery_meshes.gd (walled cemetery with its chapel), military_meshes.gd (extra runway of the airport), bunker_meshes.gd (the bunker), blockade_meshes.gd (concrete blocks, tank traps, light towers, triage and crews of the Golden Gate blockade), secret_base_meshes.gd (the secret base: runway, hangar 51, shelters, tower, radar dome),
+              public_meshes.gd (post office; museums and hotels as fallbacks), cemetery_meshes.gd (walled cemetery with its chapel), military_meshes.gd (extra runway of the airport), bunker_meshes.gd (the bunker), blockade_meshes.gd (concrete blocks, tank traps, light towers, and triage of the Golden Gate blockade), secret_base_meshes.gd (the secret base: runway, hangar 51, shelters, tower, radar dome),
               farm_meshes.gd (crop fields)
   world/      chunk_streamer.gd (LOD + streaming), building_placer.gd, model_pools.gd, day_night.gd,
               ground_placer.gd, instance_batch.gd, ground_layer.gd, fog_island.gd

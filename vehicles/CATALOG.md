@@ -1,6 +1,6 @@
 # Vehicle catalog
 
-77 vehicles. Each is a standalone GLB in `models/<category>/<id>.glb` (front = -Z, Y up, origin on the ground at the centre, approx. metres).
+78 vehicles. Each is a standalone GLB in `models/<category>/<id>.glb` (front = -Z, Y up, origin on the ground at the centre, approx. metres).
 Machine-readable list: [`catalog.json`](catalog.json). Overview image: [`catalog_sheet.png`](catalog_sheet.png).
 
 `id` is the stable key. Names were identified visually, so correct them in `tools/build_vehicle_catalog.py` and re-run.
@@ -83,11 +83,12 @@ Machine-readable list: [`catalog.json`](catalog.json). Overview image: [`catalog
 | ![](thumbs/p54_22_motorcycle_cruiser_red.png) | `p54_22_motorcycle_cruiser_red` | Cruiser | Red | 2.5 x 1.0 x 1.4 | Body | 450 |
 | ![](thumbs/p54_28_dirtbike_yellow.png) | `p54_28_dirtbike_yellow` | Dirt bike | Yellow | 2.4 x 0.9 x 1.4 | Body | 672 |
 
-## Municipal & Emergency (7)
+## Municipal & Emergency (8)
 
 | Preview | id | Model | Sub-model | L x W x H (m) | Parts | Tris |
 |---|---|---|---|---|---|---|
 | ![](thumbs/p54_11_ambulance.png) | `p54_11_ambulance` | Ambulance | Box ambulance | 6.6 x 2.8 x 2.6 | Body, Glass | 862 |
+| ![](thumbs/ghost_ambulance.png) | `ghost_ambulance` | Ambulance | Ghost hunters | 6.4 x 2.9 x 3.5 | Body | 8998 |
 | ![](thumbs/p54_33_fire_truck.png) | `p54_33_fire_truck` | Fire truck | Red pumper | 10.7 x 3.6 x 3.2 | Body, Glass | 1019 |
 | ![](thumbs/p54_06_garbage_truck.png) | `p54_06_garbage_truck` | Garbage truck | Rear loader | 8.5 x 3.1 x 3.1 | Body, Glass | 904 |
 | ![](thumbs/police_jp_black.png) | `police_jp_black` | Police car (JP) | Black, unmarked | 4.8 x 2.0 x 1.6 | Vert_002, Cylinder_005, Wheel_RF, Wheel_RB, Wheel_LF, Wheel_LB, Cube, Vert_003 | 4044 |
@@ -162,5 +163,6 @@ Both packs are licensed **CC BY 4.0**; attribution is required when shipping.
 - "SCHOOL BUS - low poly model" by Jasmin Daniel, "Jeep" by rajibkc (CC-BY-4.0); "Armored Vehicle-Test" and "Armored Vehicle+Animation" by Kapi777 (**CC-BY-NC-4.0, non-commercial use only**). These four are built by `tools/build_wave16_models.py`, which also repairs the broken rig of the two Humvee files.
 - "54 Vehicle Pack" by PorscheAaron (HotWheelsA) - https://sketchfab.com/3d-models/54-vehicle-pack-10575d5318f244e5987d45239dbc6247
 - "Low Poly Vehicle Mini Pack 8" by Vladek - https://sketchfab.com/3d-models/low-poly-vehicle-mini-pack-8-52ee24ff6eb2479891fe68e6ce46af28
+- "Gh0sthunter.Ambulance" by -X-ScornGames (CC-BY-4.0) - https://sketchfab.com/3d-models/gh0sthunterambulance-2cdd0999e31c4d32be747b9fa733f90d. Reduced from 1.48 million to 9,000 triangles by `tools/simplify_vehicle_blender.py`
 
 Regenerate: `python tools/build_vehicle_catalog.py <54_vehicle_pack.glb> <low_poly_vehicle_mini_pack_8.glb>`
