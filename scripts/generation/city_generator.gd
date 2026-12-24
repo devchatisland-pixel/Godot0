@@ -92,6 +92,8 @@ func generate() -> CityData:
 	print("[City] placements: ", MapPlacements.apply(data))
 	print("[City] neon buildings of Las Vegas: ", VegasNeons.apply(data))
 	print("[City] late placements: ", MapPlacements.apply_late(data))
+	# After every building stands: road is only taken away, so nothing moves.
+	print("[City] road cells of empty loops removed: ", RoadNetwork.open_empty_loops(data))
 	data.build_chunk_index()
 	_report(1.0, "City ready")
 	var services: Dictionary = core["services"].duplicate()

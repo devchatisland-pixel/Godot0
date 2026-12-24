@@ -25,12 +25,16 @@ const JOIN_REACH := 7
 const MIN_CUL_DE_SAC := 3
 ## A loose group with fewer road cells than this is removed when it cannot be joined.
 const SMALL_GROUP := 40
+## A ring of road round this many empty cells or fewer is a loop to nowhere (open_empty_loops).
+const LOOP_MAX := 4
 ## Zones where no new road is drawn.
 const NO_ROAD_ZONES: Array[int] = [Zone.PARK, Zone.PRISON, Zone.DEV, Zone.ISLET, Zone.SAND, Zone.CIVIC]
 
 var _d: CityData
 ## 1 where a building stands.
 var _built := PackedByteArray()
+## Cell -> the building standing on it (open_empty_loops only).
+var _owner := {}
 ## 1 on the highways and on the column of road that closes each of their ends.
 var _highway := PackedByteArray()
 var stats := {"under_buildings": 0, "highway_ends": 0, "thinned": 0, "corners": 0, "joined": 0, "trimmed": 0, "groups_removed": 0,
@@ -53,6 +57,146 @@ static func apply(data: CityData) -> Dictionary:
 	n._close_dead_ends()
 	n._promote_highway_crossings()
 	return n.stats
+
+
+## Last pass of the generator, once every building stands: the ring of road round a few empty
+## cells (a block too small for anything, left at the edge of a district) is cut open and what
+## then dangles is taken away. It only removes road, so nothing else of the map moves.
+## Returns how many cells went.
+static func open_empty_loops(data: CityData) -> int:
+	var n := RoadNetwork.new()
+	n._d = data
+	n._mark_buildings()
+	n._mark_highways()
+	for b in data.building_count():
+		if data.b_kind[b] == CityTypes.Kind.EMPTY:
+			continue
+		var r := data.building_rect(b)
+		for y in range(r.position.y, r.end.y):
+			for x in range(r.position.x, r.end.x):
+				n._owner[Vector2i(x, y)] = b
+	var removed := 0
+	for y in range(1, data.size - 1):
+		for x in range(1, data.size - 1):
+			# A cell of a hole that small has road on at least two of its sides.
+			if n._road(x, y) or n._degree(x, y) < 2:
+				continue
+			var hole := n._hole(Vector2i(x, y))
+			if not hole.is_empty():
+				removed += n._open_loop(hole)
+	return removed
+
+
+## The cells without road joined to `from` by their sides, when they are few, on land, bare
+## and with road all round them, corners included (only then is it a ring): else nothing.
+func _hole(from: Vector2i) -> Array[Vector2i]:
+	var out: Array[Vector2i] = [from]
+	var head := 0
+	while head < out.size():
+		var cur := out[head]
+		head += 1
+		var i := _d.idx(cur.x, cur.y)
+		if _built[i] == 1 or _d.terrain[i] != Terrain.LAND:
+			return []
+		for o in CityTypes.FACING_OFFSETS:
+			var q: Vector2i = cur + o
+			if not _d.in_bounds(q.x, q.y):
+				return []
+			if not _road(q.x, q.y) and not out.has(q):
+				if out.size() >= LOOP_MAX:
+					return []
+				out.append(q)
+	for c in out:
+		for dy in range(-1, 2):
+			for dx in range(-1, 2):
+				var q := c + Vector2i(dx, dy)
+				if not _road(q.x, q.y) and not out.has(q):
+					return []
+	return out
+
+
+## A road cell that may be taken away: not a highway, not a bridge or its head.
+func _plain(c: Vector2i) -> bool:
+	return _road(c.x, c.y) and not _is_bridge(c.x, c.y) and not _in_highway(c.x, c.y) \
+			and not _at_bridge_head(c.x, c.y)
+
+
+## True when this cell is the only road along the lot of a building beside it.
+func _serves(c: Vector2i) -> bool:
+	for o in CityTypes.FACING_OFFSETS:
+		var q: Vector2i = c + o
+		if _owner.has(q) and not _has_road_beside(_d.building_rect(_owner[q]), c):
+			return true
+	return false
+
+
+## True when a road other than `but` runs along a side of the lot.
+func _has_road_beside(lot: Rect2i, but: Vector2i) -> bool:
+	for x in range(lot.position.x, lot.end.x):
+		for y: int in [lot.position.y - 1, lot.end.y]:
+			if Vector2i(x, y) != but and _d.in_bounds(x, y) and _road(x, y):
+				return true
+	for y in range(lot.position.y, lot.end.y):
+		for x: int in [lot.position.x - 1, lot.end.x]:
+			if Vector2i(x, y) != but and _d.in_bounds(x, y) and _road(x, y):
+				return true
+	return false
+
+
+## Cuts the ring round `hole` at a plain side cell, one that no building needs when there
+## is one, farthest from a junction; then takes away the ring cells and short stubs left
+## dangling that no building needs. Returns how many cells went.
+func _open_loop(hole: Array[Vector2i]) -> int:
+	var ring := {}
+	for c in hole:
+		for dy in range(-1, 2):
+			for dx in range(-1, 2):
+				var q := c + Vector2i(dx, dy)
+				if _road(q.x, q.y):
+					ring[q] = true
+	var junctions: Array[Vector2i] = []
+	for q: Vector2i in ring:
+		if _degree(q.x, q.y) > 2:
+			junctions.append(q)
+	var cut := Vector2i(-1, -1)
+	var best := -1
+	for c in hole:
+		for o in CityTypes.FACING_OFFSETS:
+			var q: Vector2i = c + o
+			if not ring.has(q) or _degree(q.x, q.y) != 2 or not _plain(q):
+				continue
+			var far := 1000
+			for j in junctions:
+				far = mini(far, absi(j.x - q.x) + absi(j.y - q.y))
+			if not _serves(q):
+				far += 1000
+			if far > best:
+				best = far
+				cut = q
+	if cut.x < 0:
+		return 0
+	_d.road[_d.idx(cut.x, cut.y)] = 0
+	var removed := 1
+	var changed := true
+	while changed:
+		changed = false
+		for q: Vector2i in ring:
+			if _plain(q) and (_degree(q.x, q.y) == 0 or _degree(q.x, q.y) == 1 and not _serves(q)):
+				_d.road[_d.idx(q.x, q.y)] = 0
+				removed += 1
+				changed = true
+	# A stem that led to the loop and is now shorter than a cul-de-sac goes too.
+	for q: Vector2i in ring:
+		for o in CityTypes.FACING_OFFSETS:
+			var tip: Vector2i = q + o
+			if not _plain(tip) or _degree(tip.x, tip.y) != 1:
+				continue
+			var branch := _branch(tip)
+			if branch.size() < MIN_CUL_DE_SAC and branch.all(_plain) and not branch.any(_serves):
+				for b in branch:
+					_d.road[_d.idx(b.x, b.y)] = 0
+					removed += 1
+	return removed
 
 
 func _mark_buildings() -> void:

@@ -39,6 +39,10 @@ const DRY_GRASS := Color("c7bb78")
 const MUD := Color("ead9a4")
 const TRAIL := Color("a08060")
 
+## How far (cells) the noise moves the forest shade of the meadows (see _forest_tint).
+const FOREST_WARP := 9.0
+const FOREST_TAPS: Array[Vector2i] = [Vector2i(0, 0), Vector2i(2, 0), Vector2i(-2, 0), Vector2i(0, 2), Vector2i(0, -2)]
+
 ## Sea colour, also used as background so the ocean looks endless.
 const DEEP_SEA := Color(0.16, 0.45, 0.66)
 
@@ -51,6 +55,7 @@ func build(cfg: CityConfig, data: CityData) -> void:
 	_material.shader = GROUND_SHADER
 	_material.set_shader_parameter("elevation_tex", _elevation_texture(data))
 	_material.set_shader_parameter("zone_tex", _zone_texture(data))
+	_material.set_shader_parameter("rock_tex", _rock_texture(data))
 	_material.set_shader_parameter("beach_level", cfg.beach_width)
 	_material.set_shader_parameter("shallow_level", cfg.shallow_width)
 	_material.set_shader_parameter("deep_color", DEEP_SEA)
@@ -93,6 +98,10 @@ func _zone_texture(data: CityData) -> ImageTexture:
 		while lut.size() <= z:
 			lut.append(GRASS)
 		lut[z] = ZONE_COLORS[z]
+	var noise := FastNoiseLite.new()
+	noise.seed = 4117
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	noise.frequency = 0.09
 	for i in n:
 		var c: Color
 		var road: int = data.road[i]
@@ -102,7 +111,7 @@ func _zone_texture(data: CityData) -> ImageTexture:
 			var z: int = data.zone[i]
 			c = lut[z]
 			if z == CityTypes.Zone.NATURE:
-				c = GRASS.lerp(FOREST, float(data.forest[i]) / 255.0)
+				c = GRASS.lerp(FOREST, _forest_tint(data, noise, i % data.size, i / data.size))
 			var deco: int = data.deco[i]
 			if deco == AmenitiesPlanner.PATH:
 				c = PATH
@@ -110,6 +119,9 @@ func _zone_texture(data: CityData) -> ImageTexture:
 				c = MUD
 			elif deco == AmenitiesPlanner.TRAIL:
 				c = TRAIL
+			elif deco == AmenitiesPlanner.LAWN:
+				# Rough grass: darker clumps.
+				c = GRASS.lerp(FOREST, clampf(noise.get_noise_2d((i % data.size) * 3.0, (i / data.size) * 3.0), 0.0, 0.7))
 			elif deco == AmenitiesPlanner.BOARD or deco == AmenitiesPlanner.BOARD_LAMP:
 				c = BOARDWALK
 			elif data.edge[i] != 0:
@@ -123,4 +135,44 @@ func _zone_texture(data: CityData) -> ImageTexture:
 		# Alpha 0 = rocky shore instead of sand.
 		bytes[i * 4 + 3] = 0 if data.rocky[i] == 1 else (128 if data.rocky[i] == 2 else 255)
 	var img := Image.create_from_data(data.size, data.size, false, Image.FORMAT_RGBA8, bytes)
+	return ImageTexture.create_from_image(img)
+
+
+## Forest shade of a meadow cell, read a few cells away along a slow noise and averaged, so
+## that a thinned block of the forest leaves no ruler-straight edge on the ground. Colour
+## only: the forest values themselves (trees) stay.
+func _forest_tint(data: CityData, noise: FastNoiseLite, x: int, y: int) -> float:
+	var wx := x + int(noise.get_noise_2d(x, y) * FOREST_WARP)
+	var wy := y + int(noise.get_noise_2d(x + 137.0, y) * FOREST_WARP)
+	var sum := 0
+	var count := 0
+	for tap in FOREST_TAPS:
+		if not data.in_bounds(wx + tap.x, wy + tap.y):
+			continue
+		var i := data.idx(wx + tap.x, wy + tap.y)
+		if data.zone[i] == CityTypes.Zone.NATURE:
+			sum += data.forest[i]
+			count += 1
+	if count == 0:
+		return float(data.forest[data.idx(x, y)]) / 255.0
+	return float(sum) / float(count) / 255.0
+
+
+## 1 on a rocky shore, spread to the cells beside it that are no sand beach, so that the
+## shader (linear filter) draws one ragged band of rock instead of a brown square per cell.
+func _rock_texture(data: CityData) -> ImageTexture:
+	var n := data.size
+	var bytes := PackedByteArray()
+	bytes.resize(n * n)
+	for y in n:
+		for x in n:
+			if data.rocky[y * n + x] != 1:
+				continue
+			bytes[y * n + x] = 255
+			for dy in range(-1, 2):
+				for dx in range(-1, 2):
+					if data.in_bounds(x + dx, y + dy) \
+							and data.terrain[data.idx(x + dx, y + dy)] != CityTypes.Terrain.BEACH:
+						bytes[data.idx(x + dx, y + dy)] = 255
+	var img := Image.create_from_data(n, n, false, Image.FORMAT_L8, bytes)
 	return ImageTexture.create_from_image(img)
