@@ -24,7 +24,8 @@ $tests = @(
     @('Model edits', 'res://tests/test_model_edits.gd', @()),
     @('Clickable props', 'res://tests/test_pick_props.gd', @()),
     @('Urban island tower strips', 'res://tests/test_urban_rows.gd', @()),
-    @('Empty stripe of column 153', 'res://tests/test_column_stripe.gd', @())
+    @('Empty stripe of column 153', 'res://tests/test_column_stripe.gd', @()),
+    @('Neon buildings of Las Vegas', 'res://tests/test_vegas_neons.gd', @())
 )
 $results = @()
 foreach ($t in $tests) {

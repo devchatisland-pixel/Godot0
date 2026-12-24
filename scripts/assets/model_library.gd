@@ -80,6 +80,7 @@ func load_next(count: int) -> float:
 			for c: String in YARD_CONTAINERS:
 				load_named("yardbox:" + c.trim_prefix("container-"), "res://shops/models/%s.glb" % c)
 			_load_added()
+			VegasNeons.load_models(self)
 	return 1.0 - float(_pending.size()) / float(_total)
 
 

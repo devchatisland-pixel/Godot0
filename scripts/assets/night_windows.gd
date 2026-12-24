@@ -50,6 +50,8 @@ const LOGO_DAY := 0.15
 const LOGO_NIGHT := 0.9
 const NEON_DAY := 0.35
 const NEON_NIGHT := 5.0
+## The thin tubes of the wall neons (VegasNeons): any brighter, their colours turn white.
+const WALL_NEON_NIGHT := 1.6
 ## Brightness of the halo (a bigger copy added behind the sign) at night.
 const HALO_NIGHT := 3.0
 ## Night packs keep the lights painted in their emission map (a lit facade where they have none).
@@ -108,6 +110,15 @@ static func apply(lib: ModelLibrary) -> void:
 		var id := lib.named_id(ModelLibrary.ADDED_PREFIX + label)
 		if id >= 0 and label != MapPlacements.DISH_MODEL and not light_own(lib.meshes[id]):
 			_light_facade(lib.meshes[id], MapPlacements.NIGHT_GLOW, done)
+	# The neons of Las Vegas and their buildings (VegasNeons).
+	for host in VegasNeons.host_names():
+		var id := lib.named_id(ModelLibrary.ADDED_PREFIX + VegasNeons.label(host))
+		if id >= 0:
+			_light_glowing(lib.meshes[id], done)
+	for neon: String in VegasNeons.WALL:
+		var id := lib.named_id(VegasNeons.mesh_name(neon))
+		if id >= 0:
+			_light_facade(lib.meshes[id], WALL_NEON_NIGHT, done, NEON_DAY, true)
 
 
 ## Billboards: only the flat poster panel lights up at night, lit by its own picture (a blank

@@ -12,6 +12,9 @@
   FREEMODELS/curated/vegas_signs.glb       the same signs alone, one node each (vegas_sign_casino,
       _royal, _poker, _club, _disco, _lounge, _dance, _bar), for Chat City's Las Vegas, which puts
       them on Kenney's commercial buildings
+  FREEMODELS/curated/vegas_neon.glb        the hosts of the neon signs (VegasNeons): a small building
+      with an empty dark board on its roof, one node per style and board shape (vegas_neon_club_tall,
+      _square, _wide...). Fronts +Z, unlike the two packs above; the neon is hung by the game
 
 Kenney scale and orientation, like the commercial kit next to them: a storey is about 0.4, a door
 0.27, the front faces -Z, every building stands on y = 0 centred on x / z. Plain colours only
@@ -597,6 +600,102 @@ def sign_bar():
 SIGNS = (sign_casino, sign_royal, sign_poker, sign_club, sign_disco, sign_lounge, sign_dance, sign_bar)
 
 
+## The hosts of the neon signs. The boards by shape: width, height (scripts/generation/vegas_neons.gd
+## BOARDS has the same numbers); the front of every board is at BOARD_Z, its top is the top of the model.
+BOARDS = {'tall': (1.3, 1.7), 'square': (1.6, 1.5), 'wide': (1.8, 1.05)}
+HOST_W, HOST_D, BOARD_Z = 1.7, 1.5, -0.7
+
+
+def host_club(m, rng, z):
+    H = 0.75
+    m.box('slate', (-HOST_W / 2, 0, z), (HOST_W / 2, H, -z))
+    m.box('concrete', (-HOST_W / 2, H, z), (HOST_W / 2, H + 0.001, -z), 'Y')
+    neon_outline(m, 'pink', -HOST_W / 2, HOST_W / 2, 0.0, H, z)
+    for x in (-HOST_W / 2, HOST_W / 2):
+        m.box('pink', (x - 0.009, H - 0.018, z), (x + 0.009, H, -z))
+    door(m, 0.0, z - 0.005, w=0.34, mat='pink', frame='black')
+    canopy(m, -0.32, 0.32, 0.34, z, 0.15, top='slate', strip='cyan')
+    windows(m, rng, -HOST_W / 2 + 0.1, HOST_W / 2 - 0.1, 0.44, 0.68, 6, 1, z=z, lit=0.6)
+    return H
+
+
+def host_casino(m, rng, z):
+    H = 0.95
+    m.box('cream', (-HOST_W / 2, 0, z), (HOST_W / 2, H, -z))
+    m.box('red', (-HOST_W / 2 - 0.02, H, z - 0.02), (HOST_W / 2 + 0.02, H + 0.05, -z + 0.02))
+    m.box('glass', (-HOST_W / 2 + 0.08, 0.02, z - 0.005), (HOST_W / 2 - 0.08, 0.32, z), 'z')
+    for x in np.linspace(-HOST_W / 2 + 0.06, HOST_W / 2 - 0.06, 5):
+        m.box('gold', (x - 0.025, 0, z - 0.03), (x + 0.025, H, z))
+    door(m, 0.0, z - 0.005, w=0.36)
+    canopy(m, -0.5, 0.5, 0.34, z, 0.15)
+    windows(m, rng, -HOST_W / 2 + 0.1, HOST_W / 2 - 0.1, 0.44, 0.9, 8, 2, z=z, lit=0.7)
+    for side, x in (('x', -HOST_W / 2), ('X', HOST_W / 2)):
+        windows(m, rng, z + 0.1, -z - 0.1, 0.44, 0.9, 6, 2, lit=0.5, face=side, other=x)
+    return H + 0.05
+
+
+def host_hotel(m, rng, z):
+    H = 1.35
+    m.box('rose', (-HOST_W / 2, 0, z), (HOST_W / 2, H, -z))
+    m.box('gold', (-HOST_W / 2 - 0.02, H, z - 0.02), (HOST_W / 2 + 0.02, H + 0.04, -z + 0.02))
+    m.box('glass', (-HOST_W / 2 + 0.08, 0.02, z - 0.005), (HOST_W / 2 - 0.08, 0.3, z), 'z')
+    door(m, 0.0, z - 0.005, w=0.34)
+    canopy(m, -0.4, 0.4, 0.33, z, 0.15)
+    windows(m, rng, -HOST_W / 2 + 0.08, HOST_W / 2 - 0.08, 0.42, 1.3, 8, 3, z=z, lit=0.6)
+    for side, x in (('x', -HOST_W / 2), ('X', HOST_W / 2)):
+        windows(m, rng, z + 0.08, -z - 0.08, 0.42, 1.3, 7, 3, lit=0.55, face=side, other=x)
+    return H + 0.04
+
+
+def host_disco(m, rng, z):
+    H = 1.1
+    m.box('steel', (-HOST_W / 2, 0, z), (HOST_W / 2, H, -z))
+    m.box('concrete', (-HOST_W / 2, H, z), (HOST_W / 2, H + 0.001, -z), 'Y')
+    for y in (0.38, 0.72, 1.05):
+        m.box('cyan', (-HOST_W / 2 - 0.012, y, z - 0.012), (HOST_W / 2 + 0.012, y + 0.025, -z + 0.012))
+    door(m, 0.0, z - 0.005, w=0.34, mat='violet', frame='gold')
+    for y in (0.44, 0.78):
+        windows(m, rng, -HOST_W / 2 + 0.08, HOST_W / 2 - 0.08, y, y + 0.24, 6, 1, z=z, lit=0.6)
+        for side, x in (('x', -HOST_W / 2), ('X', HOST_W / 2)):
+            windows(m, rng, z + 0.08, -z - 0.08, y, y + 0.24, 5, 1, lit=0.5, face=side, other=x)
+    return H
+
+
+def host_lounge(m, rng, z):
+    H = 0.7
+    m.box('purple', (-HOST_W / 2, 0, z), (HOST_W / 2, H, -z))
+    m.box('gold', (-HOST_W / 2 - 0.02, H, z - 0.02), (HOST_W / 2 + 0.02, H + 0.04, -z + 0.02))
+    m.box('concrete', (-HOST_W / 2, H + 0.04, z), (HOST_W / 2, H + 0.041, -z), 'Y')
+    m.box('window', (-HOST_W / 2 + 0.08, 0.04, z - 0.005), (HOST_W / 2 - 0.08, 0.3, z), 'z')
+    door(m, 0.0, z - 0.008, w=0.34, mat='cyan')
+    canopy(m, -HOST_W / 2 + 0.04, HOST_W / 2 - 0.04, 0.34, z, 0.14)
+    neon_outline(m, 'violet', -HOST_W / 2, HOST_W / 2, 0.0, H, z - 0.001)
+    for side, x in (('x', -HOST_W / 2), ('X', HOST_W / 2)):
+        windows(m, rng, z + 0.1, -z - 0.1, 0.38, 0.62, 5, 1, lit=0.6, face=side, other=x)
+    return H + 0.04
+
+
+HOSTS = {'club': host_club, 'casino': host_casino, 'hotel': host_hotel, 'disco': host_disco, 'lounge': host_lounge}
+
+
+def neon_host(style, shape, rng):
+    """A building with the empty board of a neon sign on its roof, turned to face +Z."""
+    m = Model('vegas_neon_%s_%s' % (style, shape))
+    roof = HOSTS[style](m, rng, -HOST_D / 2)
+    bw, bh = BOARDS[shape]
+    y0, t = roof + 0.1, 0.03
+    for x in (-bw / 2 + 0.15, bw / 2 - 0.15):       # two posts, and their struts behind
+        m.box('slate', (x - 0.03, roof, BOARD_Z + 0.02), (x + 0.03, y0, BOARD_Z + 0.08))
+        m.box('slate', (x - 0.02, roof, BOARD_Z + 0.08), (x + 0.02, y0 + bh * 0.5, BOARD_Z + 0.16))
+    m.box('gold', (-bw / 2, y0, BOARD_Z + 0.01), (bw / 2, y0 + bh, BOARD_Z + 0.09))
+    m.box('black', (-bw / 2 + t, y0 + t, BOARD_Z), (bw / 2 - t, y0 + bh - t, BOARD_Z + 0.01))
+    e = t / 2
+    border(m, 'bulb', -bw / 2 + e, bw / 2 - e, y0 + e, y0 + bh - e, BOARD_Z + 0.006, 0.09, 0.013)
+    turn = np.array([-1.0, 1.0, -1.0])
+    m.parts = {k: ([p * turn for p in P], [n * turn for n in N]) for k, (P, N) in m.parts.items()}
+    return m
+
+
 def write_pack(models, path, pack=PACK):
     """One glTF binary: a root node `pack` (GODOT_single_root) with one node and mesh per model,
     one primitive per material, the corners of each welded."""
@@ -674,5 +773,11 @@ if __name__ == '__main__':
         lo, hi = m.size()
         tris = sum(len(np.concatenate(p)) for p, _ in m.parts.values())
         print('%-18s size %.3f x %.3f x %.3f  min x %.3f z %.3f  %5d triangles' % (m.name, *(hi - lo), lo[0], lo[2], tris))
-
-
+    # The hosts of the neon signs (placed by name, VegasNeons: no .models.json either).
+    rng = np.random.default_rng(1224)
+    hosts = [neon_host(style, shape, rng) for style in HOSTS for shape in BOARDS]
+    write_pack(hosts, os.path.join(CUR, 'vegas_neon.glb'), 'vegas_neon')
+    for m in hosts:
+        lo, hi = m.size()
+        tris = sum(len(np.concatenate(p)) for p, _ in m.parts.values())
+        print('%-26s size %.3f x %.3f x %.3f  %5d triangles' % (m.name, *(hi - lo), tris))
