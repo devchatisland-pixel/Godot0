@@ -15,10 +15,10 @@ const LOT := 2
 const STYLES := ["club", "casino", "lounge", "disco", "hotel"]
 ## Board shape -> width, height (BOARDS of tools/make_vegas_buildings.py). The front of a board is
 ## at BOARD_Z in the model, its top is the top of the model.
-const BOARDS := {"tall": Vector2(1.3, 1.7), "square": Vector2(1.6, 1.5), "wide": Vector2(1.8, 1.05)}
+const BOARDS := {"tall": Vector2(0.98, 1.28), "square": Vector2(1.2, 1.12), "wide": Vector2(1.35, 0.79)}
 const BOARD_Z := 0.7
 ## Room left between a neon and the edge of its board, and in front of it.
-const MARGIN := 0.09
+const MARGIN := 0.07
 const GAP := 0.012
 
 ## Neons of the model catalog (ModelCatalog.Cat) -> width / height.

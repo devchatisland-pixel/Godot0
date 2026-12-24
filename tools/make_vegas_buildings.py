@@ -602,7 +602,7 @@ SIGNS = (sign_casino, sign_royal, sign_poker, sign_club, sign_disco, sign_lounge
 
 ## The hosts of the neon signs. The boards by shape: width, height (scripts/generation/vegas_neons.gd
 ## BOARDS has the same numbers); the front of every board is at BOARD_Z, its top is the top of the model.
-BOARDS = {'tall': (1.3, 1.7), 'square': (1.6, 1.5), 'wide': (1.8, 1.05)}
+BOARDS = {'tall': (0.98, 1.28), 'square': (1.2, 1.12), 'wide': (1.35, 0.79)}
 HOST_W, HOST_D, BOARD_Z = 1.7, 1.5, -0.7
 
 
