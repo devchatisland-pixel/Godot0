@@ -100,6 +100,7 @@ func _start_city() -> void:
 	SiteMeshes.build_all(library)
 	NightWindows.apply(library)
 	print("[City] quarter buildings turned: ", MapPlacements.turn_quarters(data, library))
+	print("[City] plants of the suburbs: ", SuburbGardens.plan(data, library))
 	var ground := GroundLayer.new()
 	ground.name = "Ground"
 	add_child(ground)

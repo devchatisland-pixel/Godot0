@@ -150,6 +150,7 @@ func _run_job(key: Vector2i, far: bool) -> void:
 	if not far:
 		GroundPlacer.place_cells(_data, _lib, _data.chunk_rect(key.x, key.y), batch)
 	FloraPlacer.place_cells(_data, _lib, _data.chunk_rect(key.x, key.y), batch, far)
+	SuburbGardens.place_chunk(_data, _lib, key, batch, far)
 	_mutex.lock()
 	_results.append([key, far, batch])
 	_mutex.unlock()

@@ -66,6 +66,8 @@ var west_bridge := Vector3i(-1, -1, -1)
 var mountains: Array[Vector3] = []
 ## Cell index -> height at which its plant stands, for the plants on the slopes of the mountains.
 var flora_lift := {}
+## Chunk (Vector2i) -> the plants of the suburbs in it (SuburbGardens): [[FloraMeshes number, Transform3D]].
+var gardens := {}
 ## The central park round the pond (AmenitiesPlanner); GroundPlacer grows fewer trees there.
 var central_park := Rect2i()
 ## The props of ScenicProps, planned once (ForestSites) and drawn by MapVehicles.

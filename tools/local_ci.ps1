@@ -29,7 +29,8 @@ $tests = @(
     @('Commercial zone without bare ground', 'res://tests/test_commercial_fill.gd', @()),
     @('Central park', 'res://tests/test_central_park.gd', @()),
     @('Forests and palms', 'res://tests/test_forest.gd', @()),
-    @('Final hand changes', 'res://tests/test_final_edits.gd', @())
+    @('Final hand changes', 'res://tests/test_final_edits.gd', @()),
+    @('Plants of the suburbs', 'res://tests/test_suburb_gardens.gd', @())
 )
 $results = @()
 foreach ($t in $tests) {
