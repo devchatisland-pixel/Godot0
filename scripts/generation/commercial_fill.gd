@@ -30,6 +30,14 @@ const PARKS := {
 	Vector2i(1, 2): ["park_1x2_a", "park_1x2_b"],
 	Vector2i(1, 1): ["park_1x1_a", "park_1x1_b"],
 }
+## The lots that have a park of their own, like no other (nodes of own_parks.glb,
+## tools/make_own_parks.py): first cell of the lot -> model.
+const OWN_PARKS := {
+	Vector2i(155, 201): "park_4x4_formal",
+	Vector2i(182, 204): "park_4x4_woodland",
+	Vector2i(161, 191): "park_3x4_water",
+	Vector2i(176, 204): "park_3x4_play",
+}
 ## One cell in this many of a strip along a street is planted, the others get a shop.
 const GREEN_EVERY := 3
 const EMPTY_STRIPE_X := 153
@@ -41,7 +49,7 @@ var _by_hand := PackedByteArray()
 var _turn := {}
 
 
-## Every park model, in the order of PARKS.
+## Every shared park model, in the order of PARKS (OWN_PARKS has the others).
 static func models() -> Array[String]:
 	var out: Array[String] = []
 	for size: Vector2i in PARKS:
@@ -196,6 +204,8 @@ func _lay(size: Vector2i) -> int:
 				var turn: int = _turn.get(size, 0)
 				_turn[size] = turn + 1
 				var b := _build(lot, Kind.CITY_PARK, _park_facing(lot), pool[turn % pool.size()])
+				if OWN_PARKS.has(lot.position):
+					_d.b_model[b] = OWN_PARKS[lot.position]
 				_d.b_scale[b] = -1.0 # the models are made to the size of their lots
 				n += 1
 				break
