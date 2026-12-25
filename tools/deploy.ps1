@@ -1,4 +1,4 @@
-# Local deploy of the web build on http://localhost:8080 (port 8080 only).
+# Local deploy of the web build on http://localhost:8095 (port 8095 only).
 # Run from anywhere: & F:\Godot0-city\tools\deploy.ps1
 # The web export runs with the local Godot (import cache kept in F:\Godot0-city\.godot,
 # so only new or changed assets are imported); the container only serves build/web.
@@ -38,12 +38,12 @@ if ($changed.Count -gt 0) {
     $changed | Select-Object -First 5 | ForEach-Object { Write-Host "  $_" }
 }
 
-Step 'Swapping in the new build and restarting 8080'
+Step 'Swapping in the new build and restarting 8095'
 $running = docker ps -q --filter 'name=^godot0-city-web-1$'
 if ($running) { docker stop godot0-city-web-1 }
 if (Test-Path "$repo\build\web") { Remove-Item -Recurse -Force "$repo\build\web" }
 Move-Item $next "$repo\build\web"
-docker compose up -d web
+docker compose up -d --force-recreate web
 if ($LASTEXITCODE -ne 0) { Fail 'docker compose up failed' }
 
 Step 'Removing leftover untagged images'
@@ -51,4 +51,4 @@ docker image prune -f
 
 Step 'Status'
 docker ps --filter 'name=^godot0-city-web-1$' --format '{{.Names}}  {{.Status}}  {{.Ports}}'
-Write-Host "`nDEPLOY OK -> http://localhost:8080 (hard-refresh with Ctrl+F5)" -ForegroundColor Green
+Write-Host "`nDEPLOY OK -> http://localhost:8095 (hard-refresh with Ctrl+F5)" -ForegroundColor Green

@@ -17,5 +17,5 @@ The user wants to see what is going on, not guess what a background task is doin
 
 ## Shipping and deploying
 - Ship (commit, push, PR, merge into `main`): `tools/ship.ps1`, see the `godot-workflow` skill.
-- Deploy on http://localhost:8080: the `deploy` skill (`tools/ship.ps1` then `tools/deploy.ps1`, local Godot 4.6.3 export).
-- Port 8080 only; never touch other projects' containers (8090 etc.).
+- Deploy on http://localhost:8095: the `deploy` skill (`tools/ship.ps1` then `tools/deploy.ps1`, local Godot 4.6.3 export).
+- Port 8095 only; never touch other projects' containers (8080, 8090 etc.).

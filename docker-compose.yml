@@ -1,5 +1,5 @@
 # Local testing with Docker.
-#   tools/deploy.ps1                   -> exports with the local Godot into build/web, serves it on http://localhost:8080
+#   tools/deploy.ps1                   -> exports with the local Godot into build/web, serves it on http://localhost:8095
 #   docker compose run --build tests   -> results in ./docker-out
 services:
   # Serves the local export (build/web) as is: no image build.
@@ -9,7 +9,7 @@ services:
       - ./build/web:/usr/share/nginx/html:ro
       - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
     ports:
-      - "8080:80"
+      - "127.0.0.1:8095:80"
 
   # Fallback without a local Godot: full import + export inside Docker (slower).
   #   docker compose --profile docker-export up --build web-docker   (stop `web` first, same port)
@@ -21,7 +21,7 @@ services:
       args:
         GODOT_VERSION: "4.6.3"
     ports:
-      - "8080:80"
+      - "127.0.0.1:8095:80"
     profiles: ["docker-export"]
 
   tests:
