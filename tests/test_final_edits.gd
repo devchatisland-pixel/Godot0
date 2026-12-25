@@ -88,8 +88,18 @@ func _init() -> void:
 
 	# Vehicles and boats: numbers kept, catalog entries known.
 	_check(MapExtras.LAST_MODELS.all(func(m): return m.is_empty()), "the boats X-047 and X-048 are gone")
-	_check(MapExtras.MODELS.any(func(m): return not m.is_empty() and m[0] == "jet_cruiser" and m[2] == Vector2(292, 26)),
-			"the jet cruiser is where the fishing boat X-031 was")
+	var camp := Rect2()
+	for b in _d.building_count():
+		if _d.b_kind[b] == Kind.CONCERT:
+			camp = Rect2(_d.building_rect(b))
+	for m: Array in MapExtras.MODELS:
+		if not m.is_empty() and m[0] == "jet_cruiser":
+			var hull := Rect2i(Vector2i((m[2] - Vector2(1, 2)).floor()), Vector2i(3, 5))
+			for y in range(hull.position.y, hull.end.y):
+				for x in range(hull.position.x, hull.end.x):
+					_check(_d.terrain[_d.idx(x, y)] == CityTypes.Terrain.DEEP, "the jet cruiser is in deep water at %d,%d" % [x, y])
+			var gap: float = m[2].distance_to(m[2].clamp(camp.position, camp.end))
+			_check(gap > 8.0 and gap < 20.0, "the jet cruiser is near the concert camp, not beside it (%.1f)" % gap)
 	var chair: Vector3 = ScenicProps.plan(_d)[1]["at"] # P-001
 	for m: Array in MapExtras.FINAL_MODELS:
 		var at: Vector2 = m[2]
