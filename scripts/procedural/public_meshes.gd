@@ -163,21 +163,79 @@ static func beacon_ball(color: Color = Color("ff2a3a")) -> ArrayMesh:
 	return k.commit()
 
 
-# --- Pirate grave (1x1): earth mound, wooden cross, tombstone with a skull, a shovel ----------------
+# --- Pirate grave (1x1): a long mound of earth and a wooden cross lashed with rope ------------------
 static func grave() -> ArrayMesh:
 	var k := MeshKit.new()
-	var earth := Color("6e5236")
-	var wood := Color("7a5230")
-	var stone := Color("a9a69e")
-	k.cylinder(Vector3(0, 0, 0.05), 0.36, 0.2, 0.12, 8, earth, Color("7a5d3e"))
-	# Cross at the head of the mound.
-	k.block(Vector3(0, 0.0, -0.22), Vector3(0.05, 0.5, 0.05), wood)
-	k.block(Vector3(0, 0.3, -0.22), Vector3(0.26, 0.05, 0.05), wood)
-	# Tombstone with a skull.
-	k.block(Vector3(0.32, 0.0, -0.1), Vector3(0.2, 0.3, 0.06), stone)
-	k.block(Vector3(0.32, 0.3, -0.1), Vector3(0.16, 0.05, 0.06), stone)
-	k.block(Vector3(0.32, 0.17, -0.065), Vector3(0.07, 0.07, 0.02), Color("f1efe6"))
-	# Shovel stuck in the earth.
-	k.block(Vector3(-0.3, 0.0, 0.1), Vector3(0.03, 0.34, 0.03), wood)
-	k.block(Vector3(-0.3, 0.0, 0.1), Vector3(0.1, 0.07, 0.02), Color("8d8f96"))
+	_grave_mound(k, Vector3(0, 0, 0.04), Vector3(0.23, 0.13, 0.37))
+	_grave_cross(k, Vector3(0, 0, -0.2))
 	return k.commit()
+
+
+## Heaped earth, `half` = half width, height, half length: rings climbing from the outline to a ridge along Z.
+static func _grave_mound(k: MeshKit, at: Vector3, half: Vector3) -> void:
+	const SEGMENTS := 20
+	const RINGS := 5
+	var earth := Color("6b4f34")
+	k.disc(at + Vector3(0, 0.006, 0), Vector2(half.x + 0.035, half.z + 0.035), SEGMENTS, earth.lightened(0.12))
+	var rings: Array[PackedVector3Array] = []
+	for r in RINGS + 1:
+		var t := 1.0 - float(r) / RINGS
+		var ring := PackedVector3Array()
+		for i in SEGMENTS:
+			var turn := TAU * i / SEGMENTS
+			var uneven := float(CityTypes.hash2(i, r, 1717) % 100) / 100.0 - 0.5
+			# Rounded box rather than an ellipse: the shape of a grave.
+			var edge := Vector3(signf(cos(turn)) * pow(absf(cos(turn)), 0.8) * half.x, 0,
+					signf(sin(turn)) * pow(absf(sin(turn)), 0.8) * half.z)
+			var ridge := Vector3(0, 0, sin(turn) * half.z * 0.5)
+			var point := ridge.lerp(edge * (1.0 + 0.07 * uneven), t)
+			point.y = half.y * (1.0 - pow(t, 1.8)) + (0.012 * uneven if r > 0 and r < RINGS - 1 else 0.0)
+			ring.append(at + point)
+		rings.append(ring)
+	for r in RINGS:
+		for i in SEGMENTS:
+			var j := (i + 1) % SEGMENTS
+			var p := rings[r][i]
+			var q := rings[r][j]
+			var s := rings[r + 1][j]
+			var t := rings[r + 1][i]
+			var n := (s - p).cross(t - q).normalized()
+			if n.y < 0.0:
+				n = -n
+			k.quad(p, q, s, t, n, earth.lightened(0.05 * float(CityTypes.hash2(i, r, 2929) % 100) / 100.0))
+
+
+## Two old planks, a little crooked, the arm tied across the post with rope.
+static func _grave_cross(k: MeshKit, at: Vector3) -> void:
+	var wood := Color("80593a")
+	var lean := Transform3D(Basis(Vector3.BACK, deg_to_rad(2.5)) * Basis(Vector3.RIGHT, deg_to_rad(-3.0)), at)
+	k.xform = lean
+	_plank(k, 0.66, 0.076, 0.05, wood)
+	var joint := Vector3(0, 0.47, 0.044)
+	# The arm: the same plank lying on its side in front of the post.
+	k.xform = lean * Transform3D(Basis(Vector3.BACK, deg_to_rad(-93.5)), joint - Vector3(0.2, -0.012, 0))
+	_plank(k, 0.4, 0.068, 0.04, wood.lightened(0.07))
+	# Rope: three strands each way over the arm, and round the back of the post.
+	var rope := Color("b89a68")
+	for side in [-1.0, 1.0]:
+		for i in 3:
+			var strand := Transform3D(Basis(Vector3.BACK, side * PI * 0.25), joint + Vector3((i - 1) * 0.0125, 0, 0))
+			k.xform = lean * strand
+			k.box(Vector3(-0.004, -0.047, 0.019), Vector3(0.008, 0.094, 0.006 + 0.002 * side),
+					rope.darkened(0.1 * (i % 2)))
+	k.xform = lean
+	for y in [0.421, 0.434, 0.509, 0.522]:
+		k.box(Vector3(-0.042, y, -0.03), Vector3(0.084, 0.009, 0.06), rope.darkened(0.06))
+	k.xform = Transform3D.IDENTITY
+
+
+## A weathered plank standing on the origin: worn top corners, a split and lines of grain.
+static func _plank(k: MeshKit, length: float, width: float, depth: float, color: Color) -> void:
+	var w := width * 0.5
+	var z := depth * 0.5
+	k.prism(PackedVector2Array([Vector2(-w * 0.94, 0), Vector2(w * 0.94, 0), Vector2(w, length * 0.55),
+			Vector2(w * 0.92, length - 0.018), Vector2(w * 0.55, length), Vector2(-w * 0.7, length - 0.006),
+			Vector2(-w, length - 0.03)]), -z, z, color)
+	var grain := color.darkened(0.28)
+	for line in [Vector3(-0.42, 0.06, 0.5), Vector3(0.3, 0.3, 0.42), Vector3(-0.1, 0.72, 0.27)]:
+		k.box(Vector3(line.x * w - 0.003, line.y * length, z), Vector3(0.006, line.z * length, 0.002), grain)
