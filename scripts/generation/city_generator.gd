@@ -98,7 +98,7 @@ func generate() -> CityData:
 	print("[City] commercial zone filled: ", CommercialFill.apply(data))
 	# Hand changes asked on the finished map: nothing that has a number moves any more.
 	print("[City] final edits: ", FinalEdits.apply(data))
-	print("[City] avenue from the Golden Gate highway to Central Park: ", HighwayLink.apply(data), " cells")
+	print("[City] highways linked to the city and across the tower island: ", HighwayLink.apply(data), " cells")
 	# Last: the woods of the nature zone and the palms of the beaches and islands, round all that stands.
 	print("[City] forests: ", ForestSites.apply(data, _cfg.seed))
 	data.build_chunk_index()
