@@ -15,6 +15,7 @@ const PACK_MODELS := {
 	"fog_market.glb: fog_market": ["fog_market", "fog_market"],
 	"business.glb: burger": ["business", "burger"],
 	"dish_real2.glb: dish_real2": ["dish_real2", "dish_real2"],
+	"dish_real.glb: dish_real": ["dish_real", "dish_real"],
 	"gas_station_night.glb: m11": ["gas_station_night", "m11"],
 	"public_main.glb: gas_station": ["public_main", "gas_station"],
 	"police_hq_night.glb: police_hq": ["police_hq_night", "police_hq"],
@@ -36,7 +37,7 @@ const NIGHT_GLOW := 0.45
 const ADDED := [
 	["p54_31_rv_class_a_beige", Vector2i(93, 201), Vector2i(2, 1), 1, 0.0],         # alone in the desert
 	["vegas_sign.glb: VegasSign", Vector2i(122, 161), Vector2i(1, 3), 3, 0.0103],   # highway, near B-00012
-	["jeep_willys", Vector2i(112, 143), Vector2i(1, 1), 1, 0.0],                    # at B-01134
+	["jeep_willys", Vector2i(112, 143), Vector2i(1, 1), 1, 0.0],                    # FinalEdits parks it by the bunker
 	["fog_market.glb: fog_market", Vector2i(257, 274), Vector2i(2, 5), 2, 0.0],     # by B-01164
 	["port_towers.glb: tower_silo", Vector2i(253, 276), Vector2i(1, 1), 2, 2.5],    # by B-01164
 	["p54_18_tanker_fuel", Vector2i(143, 270), Vector2i(1, 2), 2, 0.0],             # by B-01796

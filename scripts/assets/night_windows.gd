@@ -117,7 +117,7 @@ static func apply(lib: ModelLibrary) -> void:
 		var id := lib.named_id(ModelLibrary.ADDED_PREFIX + label)
 		if id >= 0 and label == VEGAS_SIGN:
 			_light_vegas_sign(lib.meshes[id])
-		elif id >= 0 and label != MapPlacements.DISH_MODEL and not light_own(lib.meshes[id]):
+		elif id >= 0 and label != MapPlacements.DISH_MODEL and label != FinalEdits.DISH_MODEL and not light_own(lib.meshes[id]):
 			_light_facade(lib.meshes[id], MapPlacements.NIGHT_GLOW, done)
 	# The neons of Las Vegas and their buildings (VegasNeons).
 	for host in VegasNeons.host_names():

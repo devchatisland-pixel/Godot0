@@ -1156,12 +1156,20 @@ def host_lounge(m, rng, z, look):
 HOSTS = {'club': host_club, 'casino': host_casino, 'hotel': host_hotel, 'disco': host_disco, 'lounge': host_lounge}
 
 
-def neon_host(style, shape, rng):
-    """A building with the empty board of a neon sign on its roof, turned to face +Z."""
-    m = Model('vegas_neon_%s_%s' % (style, shape))
+def neon_host(style, shape, rng, plain=False):
+    """A building with the empty board of a neon sign on its roof (none when `plain`), turned to face +Z."""
+    m = Model('vegas_neon_%s_%s%s' % (style, shape, '_plain' if plain else ''))
     roof = HOSTS[style](m, rng, -HOST_D / 2, LOOKS.index(shape))
     bw, bh = BOARDS[shape]
     y0, t = roof + 0.1, 0.03
+    if not plain:
+        neon_board(m, bw, bh, roof, y0, t)
+    turn = np.array([-1.0, 1.0, -1.0])
+    m.parts = {k: ([p * turn for p in P], [n * turn for n in N]) for k, (P, N) in m.parts.items()}
+    return m
+
+
+def neon_board(m, bw, bh, roof, y0, t):
     for x in (-bw / 2 + 0.15, bw / 2 - 0.15):       # two posts, and their struts behind
         m.box('slate', (x - 0.03, roof, BOARD_Z + 0.02), (x + 0.03, y0, BOARD_Z + 0.08))
         m.box('slate', (x - 0.02, roof, BOARD_Z + 0.08), (x + 0.02, y0 + bh * 0.5, BOARD_Z + 0.16))
@@ -1169,9 +1177,6 @@ def neon_host(style, shape, rng):
     m.box('black', (-bw / 2 + t, y0 + t, BOARD_Z), (bw / 2 - t, y0 + bh - t, BOARD_Z + 0.01))
     e = t / 2
     border(m, 'bulb', -bw / 2 + e, bw / 2 - e, y0 + e, y0 + bh - e, BOARD_Z + 0.006, 0.09, 0.013)
-    turn = np.array([-1.0, 1.0, -1.0])
-    m.parts = {k: ([p * turn for p in P], [n * turn for n in N]) for k, (P, N) in m.parts.items()}
-    return m
 
 
 def write_pack(models, path, pack=PACK, materials=MATERIALS):
@@ -1255,6 +1260,9 @@ if __name__ == '__main__':
     # The hosts of the neon signs (placed by name, VegasNeons: no .models.json either).
     rng = np.random.default_rng(1224)
     hosts = [neon_host(style, shape, rng) for style in HOSTS for shape in BOARDS]
+    # Those whose neon was taken down by hand (VegasNeons.TAKEN_DOWN).
+    hosts += [neon_host(style, shape, rng, plain=True) for style, shape in
+              (('hotel', 'tall'), ('casino', 'wide'), ('club', 'square'), ('casino', 'square'))]
     write_pack(hosts, os.path.join(CUR, 'vegas_neon.glb'), 'vegas_neon', everything)
     for m in hosts:
         lo, hi = m.size()

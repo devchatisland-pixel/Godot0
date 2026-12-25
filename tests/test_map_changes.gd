@@ -39,6 +39,8 @@ func _check_placements(data: CityData, lib: ModelLibrary) -> void:
 		if data.b_kind[b] != Kind.EMPTY:
 			at[data.building_rect(b).position] = b
 	for a in MapPlacements.ADDED:
+		if a[1] == FinalEdits.JEEP[0] or a[1] == FinalEdits.BANK_AT:
+			continue # changed again afterwards: test_final_edits.gd
 		if MapPlacements.ADDED_DELETED.has(a[1]):
 			_check(data.b_model.get(at.get(a[1], -1), "") != a[0], "taken away: %s at %s" % [a[0], a[1]])
 		else:

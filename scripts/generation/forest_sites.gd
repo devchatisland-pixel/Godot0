@@ -40,6 +40,23 @@ const NO_PINES := 5
 const PALM_GROVE := 0.62
 const PALM_ALONE := 0.2
 const PALM_SAND := 131
+## The cabin B-01144 stands alone in the middle of a deep wood: middle, radius, width of its soft edge.
+const LONELY_CABIN := Vector2(129, 116)
+const LONELY_REACH := 21.0
+const LONELY_EDGE := 5.0
+## Ground kept free of trees: room for the forest fire truck B-02583 to drive off to the south.
+const CLEARINGS := [Rect2i(270, 131, 7, 8)]
+## Palms of the islands asked by hand: middle, reach, share of the free cells with a palm in a grove
+## and between the groves. The prison island, the islets of the lighthouse club and of the pirate grave.
+const PALM_ISLANDS := [
+	[Vector2(47, 53), 30.0, 0.75, 0.5],
+	[MapPlacements.ISLET_AT, 14.0, 0.36, 0.14],
+	[MapPlacements.GRAVE_ISLET_AT, 14.0, 0.34, 0.12],
+]
+## Free ground in front of the lighthouse club and of the grave, towards the camera.
+const ISLAND_VIEWS := [Rect2i(95, 352, 9, 8), Rect2i(209, 363, 6, 6)]
+## Value of _blocked on the rough grass of the islands: no wood there, but palms may.
+const GRASS := 2
 
 var _d: CityData
 var _seed := 0
@@ -55,6 +72,7 @@ static func apply(data: CityData, city_seed: int) -> Dictionary:
 	var n := {"trees": 0, "bushes": 0, "palms": 0}
 	f._plant_woods(n)
 	f._plant_palms(n)
+	f._plant_islands(n)
 	return n
 
 
@@ -75,15 +93,17 @@ func _block() -> void:
 			var i := _d.idx(x, y)
 			if _d.road[i] != 0:
 				_stamp(Rect2i(x, y, 1, 1).grow(CLEAR_ROAD))
-			elif _d.deco[i] != 0:
-				_blocked[i] = 1
+			elif _d.deco[i] != 0 and _blocked[i] == 0:
+				_blocked[i] = GRASS if _d.deco[i] == AmenitiesPlanner.LAWN else 1
 	for p in ScenicProps.plan(_d):
 		_stamp_prop(Vector2(p["at"].x, p["at"].z))
-	for v: Array in MapExtras.VEHICLES + MapExtras.LATE_VEHICLES + MapExtras.LAST_VEHICLES:
+	for v: Array in MapExtras.VEHICLES + MapExtras.LATE_VEHICLES + MapExtras.LAST_VEHICLES + MapExtras.FINAL_VEHICLES:
 		_stamp_prop(v[1])
 	for m: Array in MapExtras.MODELS + MapExtras.LAST_MODELS:
 		if not m.is_empty(): # taken away, only its number is kept
 			_stamp_prop(m[2])
+	for r: Rect2i in CLEARINGS:
+		_stamp(r)
 	if _d.bridge.x >= 0:
 		_stamp(Rect2i(CHECKPOINT.position + _d.bridge, CHECKPOINT.size))
 
@@ -122,7 +142,8 @@ func _plant_woods(n: Dictionary) -> void:
 			var near := 0.0
 			for t in thick:
 				near = maxf(near, 1.0 - Vector2(x, y).distance_to(t) / THICK_REACH)
-			var density := base[i] * 0.55 + 0.25 + shape.get_noise_2d(x, y) * 0.6 + near * 0.6
+			var deep := clampf((LONELY_REACH - Vector2(x, y).distance_to(LONELY_CABIN)) / LONELY_EDGE, 0.0, 1.0)
+			var density := base[i] * 0.55 + 0.25 + shape.get_noise_2d(x, y) * 0.6 + maxf(near * 0.6, deep)
 			var wood := smoothstep(EDGE.x, EDGE.y, density)
 			_d.forest[i] = int(wood * 255.0)
 			if meadow[i] == 0:
@@ -284,3 +305,29 @@ func _dry(x: int, y: int) -> bool:
 		if not _d.is_land(x + o.x, y + o.y) or _d.rocky[_d.idx(x + o.x, y + o.y)] != 0:
 			return false
 	return true
+
+
+## The palms of PALM_ISLANDS, on their grass and their dry sand, round what stands there.
+func _plant_islands(n: Dictionary) -> void:
+	for b in _d.building_count():
+		if _d.b_kind[b] == Kind.PRISON:
+			var walls := PrisonCompound.square(_d, _d.building_rect(b)).grow(1.0)
+			_stamp(Rect2i(Vector2i(walls.position.floor()), Vector2i(walls.size.ceil())))
+	for r: Rect2i in ISLAND_VIEWS:
+		_stamp(r)
+	var groves := _noise(504, 0.11, 1)
+	for isle: Array in PALM_ISLANDS:
+		var at: Vector2 = isle[0]
+		var reach := int(isle[1])
+		for y in range(maxi(int(at.y) - reach, 1), mini(int(at.y) + reach, _d.size - 1)):
+			for x in range(maxi(int(at.x) - reach, 1), mini(int(at.x) + reach, _d.size - 1)):
+				var i := _d.idx(x, y)
+				if _blocked[i] == 1 or not is_palm_island(_d, i) or _d.elevation[i] < PALM_SAND or not _dry(x, y):
+					continue
+				if CityTypes.hashf(x, y, 5105) < (isle[2] if groves.get_noise_2d(x, y) > 0.0 else isle[3]):
+					_d.flora[i] = FloraMeshes.PALM + CityTypes.hash2(x, y, 5106) % 3
+					n["palms"] += 1
+
+
+static func is_palm_island(data: CityData, i: int) -> bool:
+	return data.zone[i] == Zone.PRISON or data.zone[i] == Zone.ISLET

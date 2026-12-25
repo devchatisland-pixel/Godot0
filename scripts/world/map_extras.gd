@@ -8,6 +8,8 @@ const CURATED := "res://FREEMODELS/curated/%s.glb"
 ## Draught of the boats and the carrier (cells below the water).
 const BOAT_DRAUGHT := 0.05
 const CARRIER_DRAUGHT := 0.4
+## The waterline of the submarine: its hull lies half under water.
+const SUB_DRAUGHT := 0.48
 
 ## Catalog vehicles: [id, cell position, heading (the way the nose looks), title, share of the size
 ## the catalog vehicles are drawn at (1 when left out)].
@@ -38,9 +40,9 @@ const DRIVE_IN_CARS := ["m8_sedan_mustard", "m8_pickup_blue", "m8_pickup_olive",
 ## Pack models: [file, node, cell position, heading, height above the ground, scale, title].
 const MODELS := [
 	["boat_wooden", "boat_wooden", Vector2(221.0, 366.0), Vector2(0, 1), -BOAT_DRAUGHT, 1.0, "Wooden boat"],
-	["boat_cargo", "boat_cargo", Vector2(106.0, 264.0), Vector2(0, 1), -BOAT_DRAUGHT, 1.0, "Cargo ship"],    # off the quay of the port
+	["boat_cargo", "boat_cargo", Vector2(96.5, 264.0), Vector2(0, 1), -BOAT_DRAUGHT, 1.0, "Cargo ship"],    # at sea off the port
 	["boat_simple", "boat_simple", Vector2(92.0, 332.0), Vector2(1, 0), -BOAT_DRAUGHT, 1.0, "Boat"],
-	["boat_simple", "boat_simple", Vector2(330.0, 52.0), Vector2(-1, 0), -BOAT_DRAUGHT, 1.0, "Boat"],
+	["boat_sub", "boat_sub", Vector2(330.0, 52.0), Vector2(-1, 0), -SUB_DRAUGHT, 1.0, "Submarine"],
 	["boat_fishing", "boat_fishing", Vector2(48.0, 300.0), Vector2(1, 0), -BOAT_DRAUGHT, 1.0, "Fishing boat"],
 	["boat_fishing", "boat_fishing", Vector2(292.0, 26.0), Vector2(0, 1), -BOAT_DRAUGHT, 1.0, "Fishing boat"],
 	["carrier", "carrier", FogIsland.CARRIER_BANK, Vector2(1, 0), -CARRIER_DRAUGHT, 1.0, "Aircraft carrier"],  # in the fog, south-east
@@ -70,9 +72,14 @@ const LAST_VEHICLES := [
 ]
 ## Added at the very end, so that no number moves (same columns as MODELS).
 const LAST_MODELS := [
-	# Moored at the piers of the prison and antenna islands.
-	["boat_simple", "boat_simple", Vector2(48.6, 71.0), Vector2(0, 1), -BOAT_DRAUGHT, 1.0, "Boat"],
-	["boat_fishing", "boat_fishing", Vector2(33.6, 102.0), Vector2(0, 1), -BOAT_DRAUGHT, 1.0, "Fishing boat"],
+	[], [],   # two boats at the piers of the prison and antenna islands, taken away (X-047, X-048)
+]
+## Added after the cars of the drive-in, so that no number moves (same columns as VEHICLES).
+const FINAL_VEHICLES := [
+	["police_us_cruiser", Vector2(236.55, 238.25), Vector2(0, 1), ""],       # front yard of the police headquarters
+	["police_jp_black", Vector2(174.27, 185.35), Vector2(0, 1), ""],          # at the kerb, before the steps of the city hall
+	["p54_41_loader_claw_yellow", Vector2(135.0, 262.31), Vector2(-1, 0), ""], # port street, along the containers
+	["p54_08_tow_truck_yellow", Vector2(118.31, 242.5), Vector2(0, 1), ""],  # port street, by the halls
 ]
 const AMBULANCE := "p54_11_ambulance"
 ## From the front of a hospital lot to the middle of its ambulance (cells).
@@ -96,6 +103,9 @@ func build(lib: ModelLibrary, data: CityData) -> void:
 	for m in LAST_MODELS:
 		n += _model(lib, m, n)
 	n += _drive_in(lib, data, DRIVE_IN_FIRST, 1000, n)
+	for v in FINAL_VEHICLES:
+		n += _vehicle(lib, v[0], v[1], v[2], v[3], 0.0, n)
+	n += _stadium_parking(lib, data, n)
 	print("[Extras] %d placed" % n)
 
 
@@ -148,6 +158,18 @@ func _drive_in(lib: ModelLibrary, data: CityData, from: int, to: int, n: int) ->
 			var id: String = DRIVE_IN_CARS[(i * 5 + i / 6) % DRIVE_IN_CARS.size()]
 			made += _vehicle(lib, id, middle + spots[i], DriveInMeshes.car_heading(spots[i]), "",
 					DriveInMeshes.CAR_LIFT, n + made)
+	return made
+
+
+## The cars of the parking lot of the stadium.
+func _stadium_parking(lib: ModelLibrary, data: CityData, n: int) -> int:
+	var made := 0
+	for b in data.building_count():
+		if data.b_model.get(b, "") != SiteMeshes.PARKING:
+			continue
+		var r := data.building_rect(b)
+		for car in SiteMeshes.parked_cars():
+			made += _vehicle(lib, car[2], Vector2(r.position) + Vector2(r.size) * 0.5 + car[0], car[1], "", SiteMeshes.LOT_TOP, n + made)
 	return made
 
 

@@ -96,7 +96,9 @@ func generate() -> CityData:
 	print("[City] road cells of empty loops removed: ", RoadNetwork.open_empty_loops(data))
 	# The bare ground left in the commercial zone: small parks, and shops on the narrow strips.
 	print("[City] commercial zone filled: ", CommercialFill.apply(data))
-	# Last: the woods of the nature zone and the palms of its beaches, round all that stands.
+	# Hand changes asked on the finished map: nothing that has a number moves any more.
+	print("[City] final edits: ", FinalEdits.apply(data))
+	# Last: the woods of the nature zone and the palms of the beaches and islands, round all that stands.
 	print("[City] forests: ", ForestSites.apply(data, _cfg.seed))
 	data.build_chunk_index()
 	_report(1.0, "City ready")

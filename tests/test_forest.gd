@@ -1,6 +1,6 @@
 extends SceneTree
 ## The woods and palms (ForestSites): trees only on the meadows of the nature zone, palms only on its
-## sand, none on or against a building, a street, a footpath or a prop, the ground dark under the
+## sand and on the islands that were given some, none on or against a building, a street, a footpath or a prop, the ground dark under the
 ## woods, and every plant has its near and far model of one surface.
 ##   godot --headless --path . --script res://tests/test_forest.gd
 
@@ -25,14 +25,14 @@ func _init() -> void:
 				_fail("unknown plant %d at %d,%d" % [plant, x, y])
 			if plant >= FloraMeshes.PALM:
 				palms += 1
-				if not ForestSites.is_beach(data, i) or data.rocky[i] != 0:
+				if not (ForestSites.is_beach(data, i) or ForestSites.is_palm_island(data, i)) or data.rocky[i] != 0:
 					_fail("a palm off the sand at %d,%d" % [x, y])
 			else:
 				trees += int(plant != FloraMeshes.BUSH)
 				pines += int(plant == FloraMeshes.PINE)
 				if data.zone[i] != Zone.NATURE or data.terrain[i] != CityTypes.Terrain.LAND:
 					_fail("a tree outside the nature zone at %d,%d" % [x, y])
-			if data.deco[i] != 0:
+			if data.deco[i] != 0 and data.deco[i] != AmenitiesPlanner.LAWN:
 				_fail("a plant on a footpath at %d,%d" % [x, y])
 			for dy in range(-1, 2):
 				for dx in range(-1, 2):

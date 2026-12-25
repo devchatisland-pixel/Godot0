@@ -27,7 +27,9 @@ $tests = @(
     @('Empty stripe of column 153', 'res://tests/test_column_stripe.gd', @()),
     @('Neon buildings of Las Vegas', 'res://tests/test_vegas_neons.gd', @()),
     @('Commercial zone without bare ground', 'res://tests/test_commercial_fill.gd', @()),
-    @('Central park', 'res://tests/test_central_park.gd', @())
+    @('Central park', 'res://tests/test_central_park.gd', @()),
+    @('Forests and palms', 'res://tests/test_forest.gd', @()),
+    @('Final hand changes', 'res://tests/test_final_edits.gd', @())
 )
 $results = @()
 foreach ($t in $tests) {
