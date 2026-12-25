@@ -581,8 +581,8 @@ The packs you added are kept untouched in `FREEMODELS/_incoming/`. Its `.gdignor
 | `neon_pacman` | Neon Pac-Man (rest pose, no animation) | NEON_PACMAN | a neon roof sign (on the police station B-00685) |
 | `pier_old` | Old pier | PIER | piers on the beaches |
 | `boat_simple`, `boat_wooden`, `boat_fishing`, `boat_cargo`, `boat_sub` | the five boat files | BOAT_* | one boat of each at sea |
-| `jet_cruiser` | mkt jet cruiser, by amogusstrikesback2 (CC-BY-4.0; finest level of detail only) | - | the speedboat X-031 off the north-east coast (`MapExtras.MODELS`) |
-| `waldo` | NES - Wheres Waldo -Waldo, by Carl.Kirsch (CC-BY-4.0; `tools/make_waldo.py`) | - | Waldo's head in the bay in front of the deck chair P-001 (`MapExtras.FINAL_MODELS`) |
+| `jet_cruiser` | mkt jet cruiser, by amogusstrikesback2 (CC-BY-4.0; finest level of detail only) | - | the speedboat X-031 at sea off the concert camp (`MapExtras.MODELS`) |
+| `waldo` | NES - Wheres Waldo -Waldo, by Carl.Kirsch (CC-BY-4.0; `tools/make_waldo.py`) | - | Waldo's head, tiny, in the bay in front of the deck chair P-001 (`MapExtras.FINAL_MODELS`) |
 | `watchtower` | low poly Watchtower (without fences, rails, lamps and trees) | WATCHTOWER | the two forest lookouts |
 | `mcdonalds` | McDonald's building | MCDONALDS | the McDonald's of the red district (with procedural golden arches) |
 | `hungry` | Hungry Jack's restaurant | BURGER_KING | the Burger King of the red district |
