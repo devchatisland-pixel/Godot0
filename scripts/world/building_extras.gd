@@ -23,6 +23,8 @@ const UN_EMBLEM_HEIGHT := 0.66
 ## "prison" mesh (3.9 wide), and how far behind the middle it stands.
 const PRISON_HALL := 2.5
 const PRISON_HALL_BACK := 0.22
+## The restaurant B-02590 (cell of its lot): a driveway links its parking to the street beside it.
+const BURGER_WITH_DRIVEWAY := Vector2i(211, 145)
 ## Small lamps that need a glow in the air to be seen at night (NightWindows.lamp_glow): model ->
 ## [glow mesh, its size in cells, the lamps from the middle of the model's box, as shares of its
 ## size]. The two blue beacons on the cab of the forest fire truck.
@@ -57,6 +59,8 @@ static func place_extras(data: CityData, lib: ModelLibrary, i: int, kind: int,
 				for part in ClubSigns.PARTS:
 					if lib.named_id(part) >= 0:
 						batch.add(lib.named_id(part), xform)
+			if r.position == BURGER_WITH_DRIVEWAY:
+				batch.add(lib.named_id(SiteMeshes.DRIVEWAY), Transform3D(Basis.IDENTITY, Vector3(r.position.x, 0.0, r.position.y)))
 			if LAMP_GLOWS.has(lib.model_name(pid)):
 				var glow: Array = LAMP_GLOWS[lib.model_name(pid)]
 				for lamp: Vector3 in glow[2]:

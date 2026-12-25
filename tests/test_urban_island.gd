@@ -54,10 +54,11 @@ func _in_front(r: Rect2i, p: Vector2i) -> bool:
 func _check_places(data: CityData, by_kind: Dictionary) -> void:
 	# MapOverhaul emptied the urban island; UrbanSkyline then lines its roads with the towers of the
 	# night skyline pack (SKYLINE_BLDG, checked by test_urban_rows.gd): nothing else stands there,
-	# no fence is drawn, and no vehicle is parked there (the plant road is gone with the plants).
+	# no fence is drawn, and no vehicle is parked there (the plant road is gone with the plants;
+	# the only plant left stands by the port, see FinalEdits).
 	var plants: Array = by_kind.get(Kind.NUCLEAR_PLANT, [])
-	if not plants.is_empty():
-		_fail("expected no nuclear plant, found %d" % plants.size())
+	if plants.size() != 1 or data.building_rect(plants[0]) != FinalEdits.PLANT_LOT:
+		_fail("expected one nuclear plant, by the port, found %d" % plants.size())
 	var on_island := 0
 	for b in data.building_count():
 		var r := data.building_rect(b)

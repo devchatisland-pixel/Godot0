@@ -139,6 +139,9 @@ static func place(data: CityData, lib: ModelLibrary, i: int, batch: InstanceBatc
 	if far and kind == Kind.CITY_PARK:
 		ParkMeshes.place_far(xform, lib.bounds[pick["id"]], FAR_COLORS[kind], batch)
 		return
+	if far and SiteMeshes.FLAT.has(data.b_model.get(i, "")):
+		batch.add(pick["id"], xform)
+		return
 	if far and kind != Kind.MOUNTAIN: # a mountain keeps its shape, its trees stand on it
 		var box := xform * lib.bounds[pick["id"]]
 		var t := Transform3D(Basis.from_scale(box.size), box.get_center() - Vector3(0, box.size.y * 0.5, 0))

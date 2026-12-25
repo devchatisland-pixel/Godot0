@@ -80,7 +80,14 @@ of column 153 stays empty.
 `tools/make_nature_trees.py`):** the nature zone has woods with clearings and soft edges (oaks, elms, birches, pines round
 the mountains), lone trees and bushes in its meadows, and palms on its sand beaches, in groves. They grow round
 everything that stands: one or two cells stay free beside a building, a street or a prop. No tree in the city outside
-its parks, in the desert, on the fields, on the other islands or on rocky shores. Zoomed out, each plant is drawn with some 20 triangles.
+its parks, in the desert, on the fields, on the other islands or on rocky shores, but for the palms of the prison
+island and of the islets of the lighthouse club and the pirate grave (`ForestSites.PALM_ISLANDS`). Zoomed out, each plant is drawn with some 20 triangles.
+
+**Final hand changes (`final_edits.gd`, after everything but the forests; meshes in `site_meshes.gd`; vehicles and boats at
+the end of `map_extras.gd`; checked by `tests/test_final_edits.gd`):** the prison island has a concrete pier and a helicopter
+landing zone, joined by a footpath; the stadium has a parking lot; a nuclear plant stands alone north of the port halls;
+little houses fill the square of the cinema; the cabin at (128,115) is deep in the woods. Building and object numbers
+never move: what is added comes last, what is taken away leaves an empty entry.
 
 **Latest additions (`map_additions.gd`, `fog_base_sites.gd`, `fog_base.gd`):**
 

@@ -55,6 +55,23 @@ const HIDDEN_REACH := 4
 ## Lots cleared by hand that stay empty: the bare stripe of column 153, the concert camp.
 const KEPT_EMPTY := ["ModelEdits.clear_column", "ConcertSite"]
 
+## Neons taken down by hand (B-02677, B-02675, B-02631, B-02628): their buildings stay, without the
+## board on the roof (the PLAIN hosts of the pack).
+const TAKEN_DOWN := ["NEON_PALM", "NEON_PACMAN", "NEON_JOYSTICK", "NEON_CONTROLLER"]
+const PLAIN := "_plain"
+const PLAIN_HOSTS := ["vegas_neon_hotel_tall", "vegas_neon_casino_wide", "vegas_neon_club_square", "vegas_neon_casino_square"]
+
+
+## Takes the neons of TAKEN_DOWN off their buildings; returns how many.
+static func take_down(data: CityData) -> int:
+	var n := 0
+	for b: int in data.b_neon.keys():
+		if TAKEN_DOWN.has(data.b_neon[b]):
+			data.b_neon.erase(b)
+			data.b_model[b] = String(data.b_model[b]) + PLAIN
+			n += 1
+	return n
+
 
 ## Every neon: name -> width / height.
 static func neons() -> Dictionary:
@@ -63,12 +80,14 @@ static func neons() -> Dictionary:
 	return out
 
 
-## The names of the hosts, one per style and board shape.
+## The names of the hosts, one per style and board shape, and those without a board.
 static func host_names() -> PackedStringArray:
 	var out := PackedStringArray()
 	for style: String in STYLES:
 		for shape: String in BOARDS:
 			out.append("vegas_neon_%s_%s" % [style, shape])
+	for host: String in PLAIN_HOSTS:
+		out.append(host + PLAIN)
 	return out
 
 

@@ -97,6 +97,7 @@ func _start_city() -> void:
 	FarmMeshes.build_all(library)
 	ParkMeshes.build_all(library)
 	FloraMeshes.build_all(library)
+	SiteMeshes.build_all(library)
 	NightWindows.apply(library)
 	print("[City] quarter buildings turned: ", MapPlacements.turn_quarters(data, library))
 	var ground := GroundLayer.new()

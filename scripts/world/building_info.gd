@@ -34,6 +34,10 @@ const NAMES := {
 	"BT_TOWER": "BT tower", "WATCHTOWER": "Watchtower", "EMPTY": "Cleared lot", "BEACH_HUT": "Beach hut", "PIER": "Pier", "BOAT": "Boat", "FIRE_TRUCK": "Forest fire truck (CCF)", "BALLOON": "Hot air balloon", "BILLBOARD": "Billboard", "UFO": "Flying saucer", "TANK": "Tank", "BUS_STOP": "Bus stop", "CONCERT": "Concert camp", "SKYLINE_BLDG": "Night skyline tower",
 	"BASKET_COURT": "Basketball court", "ADDED": "Added model", "CITY_PARK": "City park",
 }
+## Names of the models placed by hand that have one of their own.
+const MODEL_NAMES := {
+	SiteMeshes.HELIPAD: "Helicopter landing zone", SiteMeshes.PARKING: "Stadium parking lot",
+}
 const FACINGS := ["N", "E", "S", "W"]
 
 
@@ -50,7 +54,7 @@ static func describe(data: CityData, lib: ModelLibrary, i: int) -> Dictionary:
 	return {
 		"id": i,
 		"uid": "B-%05d" % i,
-		"name": "Neon: " + VegasNeons.title(data.b_neon[i]) if data.b_neon.has(i) else NAMES.get(kind_name, kind_name.capitalize()),
+		"name": "Neon: " + VegasNeons.title(data.b_neon[i]) if data.b_neon.has(i) else MODEL_NAMES.get(data.b_model.get(i, ""), NAMES.get(kind_name, kind_name.capitalize())),
 		"kind": kind_name,
 		"category": cat,
 		"model": lib.model_name(model_id) if model_id >= 0 else "(no model: ground detail)",

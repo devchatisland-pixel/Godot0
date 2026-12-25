@@ -1,5 +1,6 @@
 extends SceneTree
-## Every neon of VegasNeons stands once in Las Vegas, on a building of its own, and is drawn.
+## Every neon of VegasNeons stands once in Las Vegas, on a building of its own, and is drawn (but
+## those taken down by hand, TAKEN_DOWN).
 ##   godot --headless --path . --script res://tests/test_vegas_neons.gd
 
 var _fails := 0
@@ -45,7 +46,7 @@ func _init() -> void:
 		_check(absf(box.x / box.y - all[neon]) < 0.03 * all[neon] + 0.01, "%s: width / height %.2f, listed %.2f" % [neon, box.x / box.y, all[neon]])
 		_check(String(data.b_model[b]).ends_with("_" + shape), neon + " on a board of its shape")
 	for neon: String in all:
-		_check(seen.has(neon), neon + " is on the map")
+		_check(seen.has(neon) != VegasNeons.TAKEN_DOWN.has(neon), neon + (" was taken down" if seen.has(neon) else " is on the map"))
 	print("[Test] %d neons on the map" % seen.size())
 	print("[Test] " + ("OK" if _fails == 0 else "%d FAILED" % _fails))
 	quit(1 if _fails > 0 else 0)
