@@ -1,5 +1,5 @@
 # Ships the current branch to main (commit, push, PR, merge) with live output,
-# then runs tools/deploy.ps1 (rebuild on http://localhost:8080).
+# then runs tools/deploy.ps1 (rebuild on http://localhost:8095).
 # Run from the session's checkout (a worktree branch, never main):
 #   & .\tools\ship.ps1 -Title "What changed" -Paths file1,file2
 # -Paths: files to stage and commit first (omit when everything is already committed).

@@ -26,7 +26,7 @@ The images use **Godot 4.6.3**. Set `GODOT_VERSION` in `docker-compose.yml` to u
 docker compose up --build web
 ```
 
-Then open **http://localhost:8080**. If that port is already used (an older build still running), pick another one: `WEB_PORT=8081 docker compose up --build web` (PowerShell: `$env:WEB_PORT=8081; docker compose up --build web`). This is the fast multi-threaded build, rendered by your GPU through WebGL 2.
+Then open **http://localhost:8095**. This is the fast multi-threaded build, rendered by your GPU through WebGL 2.
 
 * **First build:** it downloads Godot (~60 MB) and its export templates (~1.25 GB). Docker caches both, so later builds only re-export the project (about 1 minute).
 * **After you change the code:** run the same command again.
@@ -44,7 +44,7 @@ Everything is written to `./docker-out/` (`map.png`, `shot_0.png` ... `shot_13.p
 ### Files
 
 ```
-docker-compose.yml     services "web" (port 8080) and "tests"
+docker-compose.yml     services "web" (port 8095) and "tests"
 docker/Dockerfile      stages: godot -> project (import) -> tests | templates -> export -> web (nginx)
 docker/nginx.conf      adds the COOP/COEP headers needed by the threaded web build
 docker/run-tests.sh    what the tests container runs

@@ -1,5 +1,5 @@
 # Builds and serves the city for local testing.
-#   web   : browser build served by nginx (http://localhost:8080)
+#   web   : browser build served by nginx (http://localhost:8095)
 #   tests : headless tests + screenshots written to ./docker-out
 ARG GODOT_VERSION=4.6.3
 
