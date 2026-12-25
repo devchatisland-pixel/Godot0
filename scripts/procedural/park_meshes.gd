@@ -2,9 +2,11 @@ class_name ParkMeshes
 extends RefCounted
 ## Small details of the ground: the planks and lamps of the boardwalk of the red district, and the
 ## rocks and dry tufts that blend the desert into the meadows. Each one is centred on its cell.
-## Also loads the small parks of the commercial zone (tools/make_city_parks.py), under their names.
+## Also loads the small parks of the commercial zone (tools/make_city_parks.py and
+## tools/make_own_parks.py), under their names.
 
 const CITY_PARKS := "res://FREEMODELS/curated/city_parks.glb"
+const OWN_PARKS := "res://FREEMODELS/curated/own_parks.glb"
 
 const DARK_WOOD := Color("6e4a2e")
 
@@ -16,11 +18,17 @@ static func build_all(lib: ModelLibrary) -> void:
 	lib.add_named("dry_tuft", dry_tuft())
 	var colors := paint()
 	for park: String in CommercialFill.models():
-		var mesh := lib.load_node(CITY_PARKS, park)
-		if mesh == null:
-			push_warning("[Parks] could not load " + park)
-			continue
-		lib.add_named(park, one_surface(mesh, colors))
+		_add_park(lib, CITY_PARKS, park, colors)
+	for park: String in CommercialFill.OWN_PARKS.values():
+		_add_park(lib, OWN_PARKS, park, colors)
+
+
+static func _add_park(lib: ModelLibrary, path: String, park: String, colors: Material) -> void:
+	var mesh := lib.load_node(path, park)
+	if mesh == null:
+		push_warning("[Parks] could not load " + park)
+		return
+	lib.add_named(park, one_surface(mesh, colors))
 
 
 ## The material of the parks: the colours are on the vertices (one_surface).

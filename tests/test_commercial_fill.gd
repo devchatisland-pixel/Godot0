@@ -1,7 +1,7 @@
 extends SceneTree
 ## The commercial zone has no bare ground left (CommercialFill), nothing it built overlaps another
 ## building or a street, its shops stand on a street, its parks have a model, and no shop stands on
-## a lot cleared by hand.
+## a lot cleared by hand. The lots of OWN_PARKS each have their own park, found nowhere else.
 ##   godot --headless --path . --script res://tests/test_commercial_fill.gd
 
 const Kind := CityTypes.Kind
@@ -14,6 +14,7 @@ func _init() -> void:
 	var data := CityGenerator.new(cfg).generate()
 	var owner := {}
 	var parks := 0
+	var own := {}
 	for b in data.building_count():
 		if data.b_kind[b] == Kind.EMPTY:
 			continue
@@ -21,7 +22,15 @@ func _init() -> void:
 		var r := data.building_rect(b)
 		if park:
 			parks += 1
-			if not CommercialFill.models().has(data.b_model.get(b, "")):
+			var model: String = data.b_model.get(b, "")
+			if CommercialFill.OWN_PARKS.values().has(model):
+				if CommercialFill.OWN_PARKS.get(r.position, "") != model or own.has(model):
+					_fail("B-%05d has the park of another lot: %s" % [b, model])
+				var size := model.split("_")[1].split("x")
+				if mini(r.size.x, r.size.y) != int(size[0]) or maxi(r.size.x, r.size.y) != int(size[1]):
+					_fail("B-%05d is not of the size of %s" % [b, model])
+				own[model] = true
+			elif not CommercialFill.models().has(model):
 				_fail("B-%05d has no park model" % b)
 		for y in range(r.position.y, r.end.y):
 			for x in range(r.position.x, r.end.x):
@@ -31,6 +40,8 @@ func _init() -> void:
 				if owner.has(c) and (park or data.b_kind[owner[c]] == Kind.CITY_PARK):
 					_fail("B-%05d and B-%05d overlap at %s" % [b, owner[c], c])
 				owner[c] = b
+	if own.size() != CommercialFill.OWN_PARKS.size():
+		_fail("only %d of the %d lots with their own park" % [own.size(), CommercialFill.OWN_PARKS.size()])
 	var bare := 0
 	for y in data.size:
 		for x in data.size:
