@@ -10,6 +10,8 @@ const BOAT_DRAUGHT := 0.05
 const CARRIER_DRAUGHT := 0.4
 ## The waterline of the submarine: its hull lies half under water.
 const SUB_DRAUGHT := 0.48
+## The jet cruiser floats on its hull, its two propellers under water.
+const CRUISER_DRAUGHT := 0.4
 
 ## Catalog vehicles: [id, cell position, heading (the way the nose looks), title, share of the size
 ## the catalog vehicles are drawn at (1 when left out)].
@@ -44,7 +46,7 @@ const MODELS := [
 	["boat_simple", "boat_simple", Vector2(92.0, 332.0), Vector2(1, 0), -BOAT_DRAUGHT, 1.0, "Boat"],
 	["boat_sub", "boat_sub", Vector2(330.0, 52.0), Vector2(-1, 0), -SUB_DRAUGHT, 1.0, "Submarine"],
 	["boat_fishing", "boat_fishing", Vector2(48.0, 300.0), Vector2(1, 0), -BOAT_DRAUGHT, 1.0, "Fishing boat"],
-	["boat_fishing", "boat_fishing", Vector2(292.0, 26.0), Vector2(0, 1), -BOAT_DRAUGHT, 1.0, "Fishing boat"],
+	["jet_cruiser", "jet_cruiser", Vector2(292.0, 26.0), Vector2(0, 1), -CRUISER_DRAUGHT, 1.0, "Jet cruiser"], # X-031, a fishing boat before
 	["carrier", "carrier", FogIsland.CARRIER_BANK, Vector2(1, 0), -CARRIER_DRAUGHT, 1.0, "Aircraft carrier"],  # in the fog, south-east
 	# Three F-14 in a V over the sea north of the main island, near the prison.
 	["jet_f14", "jet_f14", Vector2(80.0, 30.0), Vector2(1, 0), 7.0, 2.0, "F-14 Tomcat"],
@@ -81,6 +83,12 @@ const FINAL_VEHICLES := [
 	["p54_41_loader_claw_yellow", Vector2(135.0, 262.31), Vector2(-1, 0), ""], # port street, along the containers
 	["p54_08_tow_truck_yellow", Vector2(118.31, 242.5), Vector2(0, 1), ""],  # port street, by the halls
 ]
+## Added after the parking lot of the stadium, so that no number moves (same columns as MODELS).
+const FINAL_MODELS := [
+	# Waldo, his head out of the water of the bay in front of the deck chairs P-000 and P-001, turned to
+	# the camera (tools/make_waldo.py). He is as thin as a sheet: seen from the side he disappears.
+	["waldo", "waldo", Vector2(128.9, 78.9), Vector2(1, 1), -0.05, 1.0, "Waldo"],
+]
 const AMBULANCE := "p54_11_ambulance"
 ## From the front of a hospital lot to the middle of its ambulance (cells).
 const AMBULANCE_GAP := 0.35
@@ -106,6 +114,8 @@ func build(lib: ModelLibrary, data: CityData) -> void:
 	for v in FINAL_VEHICLES:
 		n += _vehicle(lib, v[0], v[1], v[2], v[3], 0.0, n)
 	n += _stadium_parking(lib, data, n)
+	for m in FINAL_MODELS:
+		n += _model(lib, m, n)
 	print("[Extras] %d placed" % n)
 
 
