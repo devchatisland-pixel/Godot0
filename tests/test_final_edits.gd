@@ -51,6 +51,14 @@ func _init() -> void:
 		_check(o == 1739 or _d.b_kind[o] == Kind.EMPTY or not _d.building_rect(o).intersects(FinalEdits.PLANT_LOT.grow(2)), "B-%05d too near the plant" % o)
 	_check(_d.is_road(109, 244) and _d.is_road(117, 246) and _d.is_road(118, 246), "the street of the plant")
 
+	# The highway of the Golden Gate goes on as an avenue to Central Park (HighwayLink).
+	for x in range(HighwayLink.PARK_AVENUE, HighwayLink.EAST_AVENUE + 4):
+		_check((_d.road[_d.idx(x, HighwayLink.ROW)] & 3) == CityTypes.ROAD_AVENUE, "the avenue of the highway at column %d" % x)
+	for l: Array in HighwayLink.LOTS:
+		_check(_d.building_rect(l[0]) == l[2] and _d.b_kind[l[0]] != Kind.EMPTY, "B-%05d beside the avenue" % l[0])
+	for b: int in HighwayLink.GONE:
+		_check(_d.b_kind[b] == Kind.EMPTY, "B-%05d is out of the way" % b)
+
 	# Woods and palms.
 	var trees := 0
 	var free := 0

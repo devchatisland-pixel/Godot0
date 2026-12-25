@@ -28,6 +28,9 @@ func build(data: CityData) -> void:
 			if x - start < MIN_RUN:
 				continue
 			var at := start
+			if HighwayLink.is_junction(start, y):
+				_add_junction(start + 1, y)
+				at += 1 + int(JunctionMeshes.MOUTH)
 			while at < x:
 				var n := mini(SEGMENT, x - at)
 				segments.append(Vector3(at, y, n))
@@ -53,6 +56,15 @@ func build(data: CityData) -> void:
 	mmi.multimesh = mm
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mmi)
+
+
+## The crossroads where the lanes that start at column x meet the city.
+func _add_junction(x: int, y: int) -> void:
+	var mi := MeshInstance3D.new()
+	mi.name = "HighwayJunction"
+	mi.mesh = JunctionMeshes.highway_end()
+	mi.position = Vector3(x, 0.0, y + 0.5)
+	add_child(mi)
 
 
 ## True when (x, y) is the middle of three avenue cells (a lane row of a highway), not a bridge.

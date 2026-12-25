@@ -1,5 +1,5 @@
 {
-	"buildings": 2922,
+	"buildings": 2924,
 	"fog_hash": "4c412b0bc9e6c96adf10ef7e5e3ab9413ba19a2d4a392a183dd391154c2f5791",
 	"ground_trees": 51,
 	"kinds": {
@@ -17,7 +17,7 @@
 		"CHURCH": 1,
 		"CINEMA_MAIN": 1,
 		"CITY_HALL": 1,
-		"CITY_PARK": 123,
+		"CITY_PARK": 124,
 		"CONCERT": 1,
 		"CRANE": 2,
 		"DRIVE_IN": 1,
@@ -39,7 +39,7 @@
 		"MESA": 2,
 		"MOUNTAIN": 3,
 		"NUCLEAR_PLANT": 1,
-		"OFFICE": 36,
+		"OFFICE": 35,
 		"OIL_PUMP": 5,
 		"OUTPOST": 8,
 		"PHARMACY": 2,
@@ -52,7 +52,7 @@
 		"PRISON": 1,
 		"QUARTER_BLDG": 410,
 		"SAT_DISH": 6,
-		"SHOP": 344,
+		"SHOP": 343,
 		"SKYLINE_BLDG": 101,
 		"SKYSCRAPER": 62,
 		"STADIUM": 1,
@@ -61,9 +61,9 @@
 		"UN_HQ": 1,
 		"WATCHTOWER": 2
 	},
-	"map_hash": "7947621d8248ae01fdf1ca542b87ff1e0171c3f93f770722b270f763cc8e7ca3:4c412b0bc9e6c96adf10ef7e5e3ab9413ba19a2d4a392a183dd391154c2f5791",
+	"map_hash": "fd1eb6b6a0505a514dfd4a977c7c6acee485959202fb35fee6d485ce9a1d229e:4c412b0bc9e6c96adf10ef7e5e3ab9413ba19a2d4a392a183dd391154c2f5791",
 	"roads": {
-		"cells": 5563,
+		"cells": 5599,
 		"cells_off_network": 0,
 		"components": 1,
 		"cul_de_sacs": 35,
