@@ -88,6 +88,15 @@ func _init() -> void:
 
 	# Vehicles and boats: numbers kept, catalog entries known.
 	_check(MapExtras.LAST_MODELS.all(func(m): return m.is_empty()), "the boats X-047 and X-048 are gone")
+	_check(MapExtras.MODELS.any(func(m): return not m.is_empty() and m[0] == "jet_cruiser" and m[2] == Vector2(292, 26)),
+			"the jet cruiser is where the fishing boat X-031 was")
+	var chair: Vector3 = ScenicProps.plan(_d)[1]["at"] # P-001
+	for m: Array in MapExtras.FINAL_MODELS:
+		var at: Vector2 = m[2]
+		_check(not _d.is_land(int(at.x), int(at.y)), "%s is in the water" % m[6])
+		_check(at.distance_to(Vector2(chair.x, chair.z)) < 7.0, "%s is near the deck chair P-001" % m[6])
+	for name: String in ["jet_cruiser", "waldo"]:
+		_check(lib.load_node(MapExtras.CURATED % name, name) != null, "the model %s loads" % name)
 	for v: Array in MapExtras.FINAL_VEHICLES:
 		_check(not MapVehicles.entry(v[0]).is_empty(), "%s is in the catalog" % v[0])
 	var cars := SiteMeshes.parked_cars()

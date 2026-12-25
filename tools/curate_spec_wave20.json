@@ -1,0 +1,18 @@
+{
+ "comment": "The jet cruiser (speedboat) at sea in place of a fishing boat. Its file holds three levels of detail in one place: only the finest is kept.",
+ "packs": [
+  {
+   "src": "res://FREEMODELS/_incoming/mkt_jet_cruiser.glb",
+   "out": "jet_cruiser",
+   "texture_max": 512,
+   "items": [
+    {
+     "id": "jet_cruiser",
+     "nodes": ["BodyK_Cruiser_LOD0"],
+     "cat": "BOAT_JET",
+     "footprint": 4.0
+    }
+   ]
+  }
+ ]
+}

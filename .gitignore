@@ -109,5 +109,9 @@ FREEMODELS/_incoming/simple_chainlink_fence.glb
 FREEMODELS/_incoming/light_house.glb
 FREEMODELS/_incoming/night_club_sign.glb
 
+# Wave 20 raw files (jet cruiser, Waldo; both CC-BY-4.0): only the built copies are committed.
+FREEMODELS/_incoming/mkt_jet_cruiser.glb
+FREEMODELS/_incoming/nes_-_wheres_waldo_-waldo.glb
+
 # City generated at export time (tools/bake_city.gd, run by deploy.ps1)
 /baked/
