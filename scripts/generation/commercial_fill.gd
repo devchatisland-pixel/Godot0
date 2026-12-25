@@ -37,6 +37,11 @@ const OWN_PARKS := {
 	Vector2i(182, 204): "park_4x4_woodland",
 	Vector2i(161, 191): "park_3x4_water",
 	Vector2i(176, 204): "park_3x4_play",
+	Vector2i(168, 197): "park_4x4_oak",
+	Vector2i(169, 189): "park_3x3_flowers",
+	Vector2i(189, 198): "park_3x4_japanese",
+	Vector2i(155, 211): "park_3x3_lavender",
+	Vector2i(158, 208): "park_3x4_kitchen",
 }
 ## One cell in this many of a strip along a street is planted, the others get a shop.
 const GREEN_EVERY := 3
