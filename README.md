@@ -89,6 +89,10 @@ landing zone, joined by a footpath; the stadium has a parking lot; a nuclear pla
 little houses fill the square of the cinema; the cabin at (128,115) is deep in the woods. Building and object numbers
 never move: what is added comes last, what is taken away leaves an empty entry.
 
+**The Golden Gate highway into the city (`highway_link.gd`, `junction_meshes.gd`):** the highway goes on as an avenue along
+row 191, from a crossroads at column 251 (rounded kerbs, crossings, lane arrows, a planted median, traffic lights) to the
+avenue beside Central Park (column 205). The houses on its way stay in their block, on a smaller lot.
+
 **Latest additions (`map_additions.gd`, `fog_base_sites.gd`, `fog_base.gd`):**
 
 * **Fog island**: the "SEASON 2" title is switched off (`FogIsland.SHOW_TITLE`) and the fog is gone (clear sky,
