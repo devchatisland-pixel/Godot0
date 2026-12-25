@@ -39,7 +39,7 @@ func _init() -> void:
 					if data.is_road(x + dx, y + dy):
 						_fail("a plant beside the street at %d,%d" % [x, y])
 	for b in data.building_count():
-		if data.b_kind[b] == CityTypes.Kind.EMPTY:
+		if data.b_kind[b] == CityTypes.Kind.EMPTY or data.b_kind[b] == CityTypes.Kind.MOUNTAIN:
 			continue
 		var r := data.building_rect(b).grow(1).intersection(Rect2i(0, 0, data.size, data.size))
 		for y in range(r.position.y, r.end.y):
@@ -49,6 +49,7 @@ func _init() -> void:
 	for p in ScenicProps.plan(data):
 		if data.flora[data.idx(int(p["at"].x), int(p["at"].z))] != 0:
 			_fail("a plant on the prop at %s" % p["at"])
+	_check_mountains(data)
 	print("[Test] %d trees (%d pines), %d palms" % [trees, pines, palms])
 	if trees < 6000 or trees > 11000:
 		_fail("%d trees" % trees)
@@ -82,6 +83,44 @@ func _init() -> void:
 		_fail("too many triangles")
 	print("[Test] %s" % ("FAILED: %d" % _fails if _fails > 0 else "all forest checks passed"))
 	quit(1 if _fails > 0 else 0)
+
+
+## The mountains carry the trees of the map: enough of them on every slope, each one standing on the
+## surface of the mesh, none in the snow.
+func _check_mountains(data: CityData) -> void:
+	if data.mountains.size() != 3:
+		_fail("%d mountains" % data.mountains.size())
+	var lib := ModelLibrary.new()
+	MountainMeshes.build_all(lib)
+	for m in data.mountains:
+		var v := int(m.z)
+		var faces := lib.meshes[lib.named_id(MountainMeshes.NAMES[v])].get_faces()
+		var on_it := 0
+		for y in range(int(m.y) - 14, int(m.y) + 14):
+			for x in range(int(m.x) - 14, int(m.x) + 14):
+				if data.flora[data.idx(x, y)] == 0:
+					continue
+				var at := FloraPlacer.spot(x, y).origin
+				var h := MountainMeshes.height_at(data, at.x, at.z)
+				if h <= 0.0 or MountainMeshes.at(data, at.x, at.z).z != m.z:
+					continue
+				on_it += 1
+				if absf(data.flora_lift.get(data.idx(x, y), -9.0) - h) > 0.25:
+					_fail("a tree not lifted to its slope at %d,%d" % [x, y])
+				if h > MountainMeshes.SNOW_LINE[v]:
+					_fail("a tree in the snow at %d,%d" % [x, y])
+				if on_it % 10 == 0:
+					var from := Vector3(at.x - m.x + 0.0013, 50.0, at.z - m.y + 0.0007) # off the edges of the triangles
+					var seen := -1.0
+					for f in range(0, faces.size(), 3):
+						var hit = Geometry3D.ray_intersects_triangle(from, Vector3.DOWN, faces[f], faces[f + 1], faces[f + 2])
+						if hit != null:
+							seen = hit.y
+					if absf(seen - h) > 0.02:
+						_fail("a tree off the slope at %d,%d: %.2f, the slope is at %.2f" % [x, y, h, seen])
+		print("[Test] %s: %d plants on its slopes, %d triangles" % [MountainMeshes.NAMES[v], on_it, faces.size() / 3])
+		if on_it < 50:
+			_fail("a bare mountain")
 
 
 func _fail(msg: String) -> void:

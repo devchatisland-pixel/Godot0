@@ -1,7 +1,8 @@
 class_name ForestSites
 extends RefCounted
 ## The woods of the nature zone and the palms of its beaches: the last step of the generation, so
-## that they grow round everything that stands (buildings, streets, footpaths, props). Writes
+## that they grow round everything that stands (buildings, streets, footpaths, props) and up the
+## slopes of the mountains. Writes
 ## CityData.flora, and CityData.forest again: the shade of the ground under the woods.
 ## Woods with clearings and soft edges, some lone trees and bushes in the meadows. The city, the
 ## desert, the fields and the other islands get none.
@@ -30,6 +31,8 @@ const LONE_BUSH := 0.02
 const EDGE_BUSH := 0.12
 ## The forest is thick round the mountains and the watchtowers, within this many cells.
 const THICK_REACH := 13.0
+## Slope of a mountain (rise per cell) from which the trees thin out, and where none can stand.
+const STEEP := Vector2(1.5, 2.4)
 ## How far from the beaches the pines begin (cells).
 const NO_PINES := 5
 ## Palms per cell of beach, in a grove and between the groves, and the lowest sand they stand on
@@ -58,8 +61,13 @@ static func apply(data: CityData, city_seed: int) -> Dictionary:
 # --- What must stay free --------------------------------------------------------------------------
 func _block() -> void:
 	_blocked.resize(_d.size * _d.size)
+	_d.mountains.clear()
+	_d.flora_lift.clear()
 	for b in _d.building_count():
-		if _d.b_kind[b] != Kind.EMPTY:
+		if _d.b_kind[b] == Kind.MOUNTAIN:
+			var middle := _d.building_rect(b).get_center()
+			_d.mountains.append(Vector3(middle.x, middle.y, MountainMeshes.variant(_d.b_seed[b])))
+		elif _d.b_kind[b] != Kind.EMPTY:
 			var r := _d.building_rect(b)
 			_stamp(Rect2i(r.position - Vector2i.ONE * CLEAR_BACK, r.size + Vector2i.ONE * (CLEAR_BACK + CLEAR_FRONT)))
 	for y in _d.size:
@@ -121,12 +129,36 @@ func _plant_woods(n: Dictionary) -> void:
 				continue
 			var roll := CityTypes.hashf(x, y, 5101)
 			var pick := CityTypes.hashf(x, y, 5102)
+			var at := FloraPlacer.spot(x, y).origin
+			var m := MountainMeshes.at(_d, at.x, at.z)
+			if m.z >= 0.0 and MountainMeshes.height(int(m.z), m.x, m.y) > 0.0:
+				_plant_slope(i, m, roll, pick, shape.get_noise_2d(x * 2.0, y * 2.0), n)
+				continue
 			if roll < maxf(wood * FULLEST, LONE_TREE):
 				_d.flora[i] = _species(pick, -1.0 if _by_the_sea(x, y) else kinds.get_noise_2d(x, y) + near * 0.5, wood)
 				n["trees"] += 1
 			elif roll > 1.0 - (EDGE_BUSH if density > EDGE.x - 0.08 else LONE_BUSH):
 				_d.flora[i] = FloraMeshes.BUSH
 				n["bushes"] += 1
+
+
+## On a mountain (`m` = MountainMeshes.at): the wood of the foot turns into pines, which thin out
+## towards the tree line and leave the steep rock bare.
+func _plant_slope(i: int, m: Vector3, roll: float, pick: float, uneven: float, n: Dictionary) -> void:
+	var v := int(m.z)
+	var h := MountainMeshes.height(v, m.x, m.y)
+	var slope := MountainMeshes.slope(v, m.x, m.y)
+	var up := h / MountainMeshes.TREE_LINE[v] + uneven * 0.35
+	var wood := (1.0 - smoothstep(0.55, 1.1, up)) * (1.0 - smoothstep(STEEP.x, STEEP.y, slope))
+	if roll < wood * FULLEST:
+		_d.flora[i] = _species(pick, 0.08 + up * 0.8, wood)
+		n["trees"] += 1
+	elif roll > 1.0 - EDGE_BUSH and wood > 0.05:
+		_d.flora[i] = FloraMeshes.BUSH
+		n["bushes"] += 1
+	else:
+		return
+	_d.flora_lift[i] = maxf(h - 0.07 * slope, 0.0) # a bit deeper where it is steep
 
 
 ## Pines stand together where `cold` is high, birches on the edges of the woods, oaks and elms

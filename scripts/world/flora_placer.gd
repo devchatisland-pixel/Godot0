@@ -16,7 +16,9 @@ static func place_cells(data: CityData, lib: ModelLibrary, rect: Rect2i, batch: 
 		for x in range(rect.position.x, rect.end.x):
 			var plant: int = data.flora[y * data.size + x]
 			if plant != 0:
-				batch.add(ids[plant], spot(x, y))
+				var at := spot(x, y)
+				at.origin.y = data.flora_lift.get(y * data.size + x, 0.0)
+				batch.add(ids[plant], at)
 
 
 ## Where the plant of the cell stands, its size and its turn.
