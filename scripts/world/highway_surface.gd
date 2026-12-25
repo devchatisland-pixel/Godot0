@@ -1,6 +1,6 @@
 class_name HighwaySurface
 extends Node3D
-## The asphalt of the two three-lane highways, with lanes and a double yellow line, drawn as
+## The asphalt of the two three-lane highways (the west one goes on across the tower island), with lanes and a double yellow line, drawn as
 ## flat panels laid just over the road tiles (one texture of 75 KB, a few dozen instances).
 ## Only the highways get it: runs of three avenue cells one above the other, on land.
 

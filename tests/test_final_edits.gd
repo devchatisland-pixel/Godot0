@@ -56,6 +56,10 @@ func _init() -> void:
 		_check((_d.road[_d.idx(x, HighwayLink.ROW)] & 3) == CityTypes.ROAD_AVENUE, "the avenue of the highway at column %d" % x)
 	for l: Array in HighwayLink.LOTS:
 		_check(_d.building_rect(l[0]) == l[2] and _d.b_kind[l[0]] != Kind.EMPTY, "B-%05d beside the avenue" % l[0])
+	for x in range(HighwayLink.TOWERS_STREET, _d.west_bridge.y + 1):
+		_check(MapAudit.is_highway_lane(_d, x, _d.west_bridge.z), "the highway of the tower island at column %d" % x)
+	for l: Array in HighwayLink.TOWER_LOTS:
+		_check(_d.building_rect(l[0]) == l[2] and _d.b_kind[l[0]] == Kind.SKYLINE_BLDG, "B-%05d beside the highway" % l[0])
 	for b: int in HighwayLink.GONE:
 		_check(_d.b_kind[b] == Kind.EMPTY, "B-%05d is out of the way" % b)
 

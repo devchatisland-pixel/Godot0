@@ -91,7 +91,8 @@ never move: what is added comes last, what is taken away leaves an empty entry.
 
 **The Golden Gate highway into the city (`highway_link.gd`, `junction_meshes.gd`):** the highway goes on as an avenue along
 row 191, from a crossroads at column 251 (rounded kerbs, crossings, lane arrows, a planted median, traffic lights) to the
-avenue beside Central Park (column 205). The houses on its way stay in their block, on a smaller lot.
+avenue beside Central Park (column 205). The houses on its way stay in their block, on a smaller lot. Across the metal
+bridge, the other highway goes on as well: its three lanes cross the tower island and vanish behind the towers.
 
 **Latest additions (`map_additions.gd`, `fog_base_sites.gd`, `fog_base.gd`):**
 
