@@ -62,6 +62,10 @@ var bridge := Vector2i(-1, -1)
 ## West bridge: (x of the main island's west-most land, x of the urban island's east-most land,
 ## row); x < 0 = none. Drawn by WestBridge with the metal bridge model.
 var west_bridge := Vector3i(-1, -1, -1)
+## The mountains: (x, z of the middle, which of MountainMeshes).
+var mountains: Array[Vector3] = []
+## Cell index -> height at which its plant stands, for the plants on the slopes of the mountains.
+var flora_lift := {}
 ## The central park round the pond (AmenitiesPlanner); GroundPlacer grows fewer trees there.
 var central_park := Rect2i()
 ## The props of ScenicProps, planned once (ForestSites) and drawn by MapVehicles.

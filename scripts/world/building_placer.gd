@@ -72,11 +72,11 @@ const SEED_VARIANTS: Array[int] = [Kind.MUSEUM]
 ## Small props that keep their modelled size instead of filling the lot.
 const FIXED_SIZE: Array[int] = [
 	Kind.LIGHTHOUSE, Kind.TELECOM_TOWER, Kind.SAT_DISH, Kind.MESA,
-	Kind.FOUNTAIN, Kind.CRANE, Kind.MOUNTAIN, Kind.OIL_PUMP, Kind.STALL, Kind.GRAVE, Kind.BT_TOWER,
+	Kind.FOUNTAIN, Kind.CRANE, Kind.OIL_PUMP, Kind.STALL, Kind.GRAVE, Kind.BT_TOWER,
 	Kind.DRIVE_IN,
 ]
-## Extra size of some fixed props (the radio tower is twice as big, mountains tower over the forest).
-const KIND_SCALE := {Kind.TELECOM_TOWER: 2.0, Kind.MOUNTAIN: 1.5, Kind.GRAVE: 1.6, Kind.LIGHTHOUSE: 1.65,
+## Extra size of some fixed props (the radio tower is twice as big).
+const KIND_SCALE := {Kind.TELECOM_TOWER: 2.0, Kind.GRAVE: 1.6, Kind.LIGHTHOUSE: 1.65,
 		Kind.SCHOOL: 1.17}  # regular schools 17 % bigger
 ## Things that float: height above the ground (in cells).
 const KIND_LIFT := {Kind.BALLOON: 8.0}
@@ -92,8 +92,6 @@ const COOLING_SCALE := 2.2
 const WATCHTOWER_SCALE := 1.35
 ## Positions of the vehicles in the STALL list (the others are kiosks).
 const STALL_VEHICLES: Array[int] = [0, 6, 7]
-## Seed of the mountain of the core forest: the biggest of the three.
-const BIG_MOUNTAIN_SEED := 16
 ## The U.N. tower is half the size it was.
 const UN_SCALE := 1.5
 ## Size of the radar dish that stands for a satellite dish (its own size, whatever the lot).
@@ -141,7 +139,7 @@ static func place(data: CityData, lib: ModelLibrary, i: int, batch: InstanceBatc
 	if far and kind == Kind.CITY_PARK:
 		ParkMeshes.place_far(xform, lib.bounds[pick["id"]], FAR_COLORS[kind], batch)
 		return
-	if far:
+	if far and kind != Kind.MOUNTAIN: # a mountain keeps its shape, its trees stand on it
 		var box := xform * lib.bounds[pick["id"]]
 		var t := Transform3D(Basis.from_scale(box.size), box.get_center() - Vector3(0, box.size.y * 0.5, 0))
 		var c: Color = FAR_COLORS.get(kind, Color.WHITE)
@@ -189,6 +187,11 @@ static func _pick_model_raw(data: CityData, lib: ModelLibrary, i: int, facing_ov
 	var density: float = data.b_height[i]
 	if kind == Kind.ADDED or kind == Kind.CITY_PARK:
 		return _pick_added(data, lib, i, facing)
+	if kind == Kind.MOUNTAIN:
+		# In its own size and never turned: the trees stand on its slopes (ForestSites).
+		var middle := data.building_rect(i).get_center()
+		return {"id": lib.named_id(MountainMeshes.NAMES[MountainMeshes.variant(seed)]),
+				"xform": Transform3D(Basis.IDENTITY, Vector3(middle.x, 0.0, middle.y))}
 	var candidates := ModelPools.candidates(data, lib, i, kind)
 	var forced: int = lib.names.find(data.b_model.get(i, "")) if data.b_model.has(i) else -1
 	if forced >= 0:
@@ -208,8 +211,6 @@ static func _pick_model_raw(data: CityData, lib: ModelLibrary, i: int, facing_ov
 		if kind == Kind.NIGHTCLUB:
 			fill = minf(fill, VEGAS_MAX_FILL)
 		fill *= KIND_SCALE.get(kind, 1.0)
-		if kind == Kind.MOUNTAIN and seed == BIG_MOUNTAIN_SEED:
-			fill *= 1.4
 		fill = _sized(fill, data.b_scale[i])
 		return {"id": nid, "xform": _fit(lib, nid, r, facing, fill, 1.0, 0.0, true)}
 	if candidates.is_empty():
