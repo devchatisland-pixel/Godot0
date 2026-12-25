@@ -80,8 +80,13 @@ of column 153 stays empty.
 `tools/make_nature_trees.py`):** the nature zone has woods with clearings and soft edges (oaks, elms, birches, pines round
 the mountains), lone trees and bushes in its meadows, and palms on its sand beaches, in groves. They grow round
 everything that stands: one or two cells stay free beside a building, a street or a prop. No tree in the city outside
-its parks, in the desert, on the fields, on the other islands or on rocky shores, but for the palms of the prison
+its parks and the lawns of the suburbs (below), in the desert, on the fields, on the other islands or on rocky shores, but for the palms of the prison
 island and of the islets of the lighthouse club and the pirate grave (`ForestSites.PALM_ISLANDS`). Zoomed out, each plant is drawn with some 20 triangles.
+
+**Plants of the suburbs (`suburb_gardens.gd`, planned once when the models are loaded; checked by
+`tests/test_suburb_gardens.gd`):** shrubs on the lawns round the houses of the suburban zone and a few small oaks, elms and
+birches where there is room, sparse on purpose. They keep clear of the houses as drawn, their front doors, the streets, parked
+vehicles and the lots of public buildings. `TREE_GAP`, `SHRUB_GAP` and `SHRUB_SHARE` set how many there are.
 
 **Final hand changes (`final_edits.gd`, after everything but the forests; meshes in `site_meshes.gd`; vehicles and boats at
 the end of `map_extras.gd`; checked by `tests/test_final_edits.gd`):** the prison island has a concrete pier and a helicopter
